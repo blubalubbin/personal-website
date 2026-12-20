@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>One hour, 297 agents</title>
+<meta name="description" content="What I typed, and what happened, while using up Claude credit before it reset: every prompt, what it set off, and a running tally of agents, commits, agent hours and credit.">
+<link rel="stylesheet" href="../style.css?v=2">
+<link rel="stylesheet" href="one-hour/sprint.css?v=1">
+</head>
+<body class="sprint">
+<main class="page post">
+  <a class="back" href="../blog.html">‹ Blog</a>
+  <h1>One hour, 297 agents</h1>
+  <p class="sub"><time datetime="2026-12-20">20 December 2026</time> · my own account of one evening</p>
+  <p class="lead">I had an hour and some Claude credit about to reset, so I kept typing ideas and Claude kept starting agents. Below is every message I sent, what Claude said back, what each one set off, and a running tally that ticks as you scroll.</p>
+
+  <div class="bar" aria-label="Running totals at this point in the hour">
+    <div class="bar-top"><time data-m="clock">8:05 pm</time><button class="gear" type="button" aria-haspopup="dialog" aria-controls="sheet">Settings</button></div>
+    <div class="cells">
+      <div class="cell"><b data-m="agents">0</b><span>Agents</span></div>
+      <div class="cell"><b data-m="commits">0</b><span>Commits</span></div>
+      <div class="cell"><b data-m="time">0.0</b><span data-m="timeLabel">Agent hours</span></div>
+      <div class="cell"><b><span class="approx" aria-label="about">≈</span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit used</span></div>
+    </div>
+    <div class="progress" aria-hidden="true"><i></i></div>
+  </div>
+
+  <ol class="feed" id="feed"></ol>
+
+  <section class="end">
+    <h2>By 9:04 pm</h2>
+    <div class="totals" id="totals"></div>
+  </section>
+
+  <details class="method">
+    <summary>How these numbers were worked out</summary>
+    <ul>
+      <li><strong>Agents:</strong> the 13 task threads Claude started, plus the 284 helper agents they started (product owners, developers, critics and user personas), counted from each thread's run records. The tally spreads each helper across the stretch of work that started it, so it climbs smoothly rather than jumping. It leaves out the one Claude I was chatting with. A few records were unclear, so the true helper count may be a little higher.</li>
+      <li><strong>Commits:</strong> every commit in the 11 repos made that night, from their git logs.</li>
+      <li><strong>Agent hours:</strong> the time the model spent working, summed over every thread and helper, from the run records. Each stretch of work is spread evenly across the minutes it ran.</li>
+      <li><strong>Credit used:</strong> my usage page showed $47 at 8:09 pm, and about $270 just before it reset at 9 pm, which is from memory. The curve between them is estimated: it follows how much work the agents were doing at each moment. The threads' own usage meters add up to about $293 at list price, which is more than the counter moved; Settings lets you switch to that figure.</li>
+      <li><strong>Messages:</strong> mine are as I typed them. Claude's replies are shortened.</li>
+    </ul>
+  </details>
+  <p class="fine">Nothing built that night has been tried on a real iPhone yet. The repos are private for now.</p>
+</main>
+
+<aside class="rail" aria-label="Running totals at this point in the hour">
+  <time data-m="clock">8:05 pm</time>
+  <div class="progress" aria-hidden="true"><i></i></div>
+  <div class="cell"><b data-m="agents">0</b><span>Agents</span></div>
+  <div class="cell"><b data-m="commits">0</b><span>Commits</span></div>
+  <div class="cell"><b data-m="time">0.0</b><span data-m="timeLabel">Agent hours</span></div>
+  <div class="cell"><b><span class="approx" aria-label="about">≈</span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit used</span><svg class="spark" id="spark" viewBox="0 0 172 34" aria-hidden="true"></svg></div>
+  <button class="gear" type="button" aria-haspopup="dialog" aria-controls="sheet">Settings</button>
+</aside>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
+  <h2><span id="sheet-title">Settings</span><button class="close" type="button">Done</button></h2>
+  <div class="opt"><span>Show</span>
+    <div class="seg" data-k="view"><button type="button" data-v="all">Everything</button><button type="button" data-v="prompts">My prompts only</button></div><small></small></div>
+  <div class="opt"><span>Credit</span>
+    <div class="seg" data-k="credit"><button type="button" data-v="counter">Usage page</button><button type="button" data-v="meters">Session meters</button></div><small></small></div>
+  <div class="opt"><span>Agent time</span>
+    <div class="seg" data-k="time"><button type="button" data-v="hours">Hours</button><button type="button" data-v="speed">Speed-up</button></div><small></small></div>
+  <div class="opt"><span>Clock</span>
+    <div class="seg" data-k="tz"><button type="button" data-v="local">Auckland</button><button type="button" data-v="utc">UTC</button></div><small></small></div>
+  <div class="opt"><button class="replay" id="replay" type="button">Replay the hour in 60 seconds</button><small>Scrolls the whole page for you while the totals tick. Touch anywhere to stop.</small></div>
+</div>
+<div class="replaying-note" aria-live="polite">Replaying. Touch to stop.</div>
+
+<script src="one-hour/data.js?v=1"></script>
+<script src="one-hour/sprint.js?v=1"></script>
+</body>
+</html>
