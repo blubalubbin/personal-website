@@ -34,10 +34,10 @@ const icons = {
 };
 const short = u => u.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 const fields = [
+  ["photos", "Instagram", "Instagram", me.instagram, me.instagram, short(me.instagram)],
   ["mail", "mail", "email", me.email, me.email && "mailto:" + me.email, me.email],
   ["web", "website", "homepage", me.website, me.website, short(me.website)],
-  ["code", "GitHub", "GitHub", me.github, me.github, short(me.github)],
-  ["photos", "Instagram", "Instagram", me.instagram, me.instagram, short(me.instagram)]
+  ["code", "GitHub", "GitHub", me.github, me.github, short(me.github)]
 ];
 for (const [icon, label, rowLabel, value, href, text] of fields) {
   const a = document.createElement(value ? "a" : "span");

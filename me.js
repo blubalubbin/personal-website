@@ -5,9 +5,9 @@ window.ME = {
   subtitle: "",            // e.g. your role, or a short line about you
   photo: "",               // e.g. "photo.jpg" - initials are shown if empty
   email: "",
-  website: "",             // e.g. "https://example.com"
+  website: "https://blubalubbin.github.io/personal-website/",
   github: "https://github.com/blubalubbin",
-  instagram: "",           // e.g. "https://instagram.com/yourname"
-  note: "",
+  instagram: "https://instagram.com/tim_robynson",
+  note: "Instagram is the best way to reach me.",
   githubUser: "blubalubbin"   // whose public repositories the Projects page lists
 };
