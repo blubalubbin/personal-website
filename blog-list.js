@@ -1,4 +1,4 @@
-// Draws posts from posts.js as a list. Used by the homepage and blog.html.
+// Draws posts from posts.js as a list. Used by blog.html.
 window.renderPosts = function (target, limit) {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
   const fmt = d => new Date(d + "T12:00:00").toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" });

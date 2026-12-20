@@ -4,9 +4,9 @@ Plain HTML, CSS and JavaScript. There is nothing to install or build: open `inde
 
 | File | What it is |
 | --- | --- |
-| `me.js` | Your details and profile links. Each filled-in profile becomes an icon on the homepage. Edit this first. |
+| `me.js` | Your details for the homepage. Edit this first. |
 | `tim.vcf` | The contact card visitors download. Keep it in step with `me.js`. |
-| `posts.js` | The list of blog posts shown on the homepage and on `blog.html`. |
+| `posts.js` | The list of blog posts shown on `blog.html`. |
 | `blog/` | One HTML page per post. Copy `blog/hello.html` to start a new one. |
 | `projects.js` | Optional settings for the Projects page: pin, hide or add a note to a repository. The page lists your public GitHub repositories by itself. |
 | `sites.js` | The list on the Websites I Like page, also shown as a node on the Bookmarks mindmap. |

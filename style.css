@@ -10,14 +10,10 @@ h1{font-size:28px;font-weight:600;line-height:1.2;margin:12px 0 2px}
 .avatar{width:104px;height:104px;margin:0 auto;border-radius:50%;background:linear-gradient(var(--av1),var(--av2));color:#fff;font-size:46px;font-weight:500;display:grid;place-items:center;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .sub{color:var(--soft);margin:0}
-/* Homepage icon grid: app-style tiles with a label underneath */
-.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:18px 8px;margin:0 0 8px}
-.tile{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--ink);text-align:center;border-radius:14px;padding:2px 0}
-.tile .ic{width:60px;height:60px;border-radius:15px;background:var(--c);display:grid;place-items:center;box-shadow:0 1px 3px rgb(0 0 0/.18);transition:transform .15s}
-.tile:hover .ic{transform:translateY(-2px)}
-.tile svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(prefers-reduced-motion:reduce){.tile .ic{transition:none}}
-@media(prefers-color-scheme:dark){.tile .ic{box-shadow:inset 0 0 0 1px rgb(255 255 255/.12)}}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.act{background:var(--card);border-radius:10px;padding:10px 4px 8px;text-align:center;font-size:12px;color:var(--link)}
+.act svg{display:block;width:24px;height:24px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act.off{color:var(--soft);opacity:.55}
 .group{background:var(--card);border-radius:10px;margin:0 0 20px;padding:0;list-style:none;overflow:hidden}
 .group>li+li{border-top:1px solid var(--line);margin-left:16px}
 .group>li+li>.row{margin-left:-16px}
@@ -35,8 +31,6 @@ h2{font-size:15px;font-weight:600;color:var(--soft);margin:26px 16px 7px}
 .back{display:inline-block;margin:-18px 0 14px;padding:6px 0}
 .page h1{font-size:34px;font-weight:700;margin:0 0 6px}
 .page .sub{margin-bottom:8px}
-.sec{display:flex;justify-content:space-between;align-items:baseline;font-size:22px;font-weight:700;color:var(--ink);margin:34px 0 10px}
-.sec a{font-size:15px;font-weight:400}
 .post-row,.proj{color:var(--ink)}
 .post-row strong{font-weight:600;display:block}
 .pt{font-weight:600;font-size:18px;display:inline-block}
