@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Websites I Like</title>
+<meta name="description" content="Other people's websites that I like">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <a class="back" href="index.html">‹ Tim</a>
+  <h1>Websites I Like</h1>
+  <p class="sub">Other people's corners of the internet.</p>
+  <div id="list"></div>
+  <noscript>This list needs JavaScript to show.</noscript>
+</main>
+<script src="sites.js"></script>
+<script>
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+for (const { group, items } of window.SITES) {
+  if (!items.length) continue;
+  const ul = el("ul", "group");
+  for (const s of items) {
+    const li = el("li"), a = el("a", "row site"), t = el("span", "t"), go = el("span", "go", "›");
+    a.href = s.url; go.setAttribute("aria-hidden", "true");
+    t.append(el("strong", "", s.name), el("span", "d", s.about));
+    if (s.note) t.append(el("span", "n", s.note));
+    a.append(t, go); li.append(a); ul.append(li);
+  }
+  document.getElementById("list").append(el("h2", "", group), ul);
+}
+</script>
+</body>
+</html>

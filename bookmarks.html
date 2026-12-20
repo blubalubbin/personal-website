@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bookmarks</title>
+<meta name="description" content="A mindmap of things I have bookmarked">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap">
+<style>
+/* Yellow pad, black marker, white labels; cobalt for links. Branch thickness = number of links. */
+:root{color-scheme:light dark;--bg:light-dark(#ffd63d,#1b190f);--ink:light-dark(#16140d,#ffe27a);--card:light-dark(#fff,#302c1a);--on:light-dark(#ffd63d,#1b190f);--link:light-dark(#1530a8,#b9c6ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:500 16px/1.3 Gabarito,"Trebuchet MS",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:12px 16px;z-index:2}
+h1{font-size:26px;line-height:1.05;margin:0;font-weight:700}
+header p{margin:0;flex:1 1 150px}
+#q{flex:0 1 260px;height:44px;padding:0 16px;border:2px solid var(--ink);border-radius:22px;background:var(--card);font-size:16px}
+#stage{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#stage.drag{cursor:grabbing}
+#map{position:absolute;left:0;top:0;transform-origin:0 0}
+#map.move{transition:transform .25s}
+#map svg{position:absolute;overflow:visible;left:0;top:0;width:1px;height:1px;pointer-events:none}
+path{fill:none;stroke:var(--ink);stroke-linecap:round}
+.n{position:absolute;white-space:nowrap}
+button.n{height:36px;padding:0 14px;border:2px solid var(--ink);border-radius:18px;background:var(--card);cursor:pointer}
+button.n span{margin-left:8px;opacity:.8;font-size:14px}
+button.n[aria-expanded=true]{background:var(--ink);color:var(--on)}
+button.root{height:64px;border-radius:32px;padding:0 26px;font-size:24px;font-weight:700}
+a.n{height:30px;line-height:30px;max-width:330px;overflow:hidden;text-overflow:ellipsis;color:var(--link);text-decoration:none;padding:0 6px;border-radius:6px}
+#home{color:var(--link);text-decoration:none;padding:10px 0}
+a.n:hover{text-decoration:underline}
+nav{position:absolute;right:16px;bottom:16px;display:flex;gap:6px;z-index:2}
+nav button{height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--card);cursor:pointer}
+#none{position:absolute;inset:40px 16px auto;text-align:center;font-size:20px;margin:0}
+#work{flex:1;display:flex;min-height:0}
+#pane{flex:0 0 48%;display:flex;flex-direction:column;background:var(--card);border-left:2px solid var(--ink)}
+#pane[hidden]{display:none}
+#bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;border-bottom:2px solid var(--ink)}
+#bar div{flex:1 1 180px}
+#bar strong,#bar small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bar small{font-size:14px}
+#bar a,#bar button{height:44px;display:grid;place-items:center;padding:0 16px;border:2px solid var(--ink);border-radius:22px;background:var(--card);color:inherit;text-decoration:none;cursor:pointer}
+#bar a{background:var(--ink);color:var(--on)}
+#view{flex:1;position:relative;background:#fff;color:#16140d}
+#view iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#msg{margin:0;padding:32px 24px;font-size:18px;max-width:34em}
+#tip{margin:0;padding:8px 12px;font-size:14px;border-top:2px solid var(--ink)}
+a.n.on{background:var(--link);color:var(--card)}
+@media(max-width:860px){#work{flex-direction:column}#pane{flex-basis:58%;border-left:0;border-top:2px solid var(--ink)}}
+</style></head><body>
+<header><a id="home" href="index.html">‹ Tim</a><h1>Bookmarks</h1><p id="sum" aria-live="polite"></p>
+<input id="q" type="search" placeholder="Search links and folders" aria-label="Search links and folders" autocomplete="off"></header>
+<div id="work"><main id="stage"><div id="map"><svg aria-hidden="true" id="lines"></svg><div id="nodes"></div></div>
+<p id="none" hidden>No bookmarks match that search.</p>
+<nav aria-label="Map controls"><button id="close">Close folders</button><button id="fit">Fit</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></main>
+<aside id="pane" aria-label="Website preview" hidden><div id="bar"><div><strong id="pt"></strong><small id="pu"></small></div><a id="go" target="_blank" rel="noopener noreferrer">Open in new tab</a><button id="shut">Close</button></div>
+<div id="view"></div><p id="tip">Blank, or an error? Many sites refuse to be previewed. Open those in a new tab.</p></aside></div>
+<script src="bookmarks.js"></script>
+<script>{
+const $=i=>document.getElementById(i),stage=$('stage'),map=$('map'),nodes=$('nodes');
+const tree=window.BOOKMARKS,all=[],KEY='site-bookmarks-open';
+let tx=0,ty=0,k=1,query='',narrow=false;
+const prep=(x,p,path)=>{x.p=p;x.path=path;x.text=(x.n+' '+(x.u||'')).toLowerCase();all.push(x);
+  if(x.c){x.c.forEach(c=>prep(c,x,path+'/'+c.n));x.count=x.c.reduce((s,c)=>s+(c.c?c.count:1),0)}};
+prep(tree,null,'');
+const links=all.filter(x=>x.u),folders=all.filter(x=>x.c&&x.p);
+const el=x=>{if(x.el)return x.el;
+  const e=x.el=document.createElement(x.c?'button':'a');e.className='n'+(x.p?'':' root');e.textContent=x.n;
+  if(x.c){if(x.p){const s=document.createElement('span');s.textContent=x.count;e.append(s);e.onclick=()=>toggle(x)}else e.onclick=()=>fit(true)}
+  else{e.href=x.u;e.target='_blank';e.rel='noopener noreferrer';e.title=x.n+'\n'+x.u;e.draggable=false;e.onclick=v=>{if(v.metaKey||v.ctrlKey||v.shiftKey)return;v.preventDefault();preview(x)}}
+  return e};
+const kids=x=>!x.c?[]:(query?x.c.filter(c=>c.hit):(!x.p||x.open)?x.c:[]);
+let box,last=0;
+function layout(){
+  const right=kids(tree);
+  const list=[];const walk=x=>{list.push(x);kids(x).forEach(walk)};walk(tree);
+  const act=document.activeElement;nodes.replaceChildren(...list.map(el));if(act&&act.isConnected&&act!==document.body)act.focus({preventScroll:true});
+  for(const x of list){x.w=x.el.offsetWidth;x.h=x.el.offsetHeight;if(x.c&&x.p)x.el.setAttribute('aria-expanded',kids(x).length>0)}
+  const paths=[];
+  const put=(x,edge,y)=>{x.x=edge;const cs=kids(x);
+    if(!cs.length){x.y=y+(x.h+8)/2;return y+x.h+8}
+    let t=y;const gap=56+Math.min(60,cs.length);for(const c of cs)t=put(c,x.x+x.w+gap,t);
+    x.y=(cs[0].y+cs[cs.length-1].y)/2;return Math.max(t,y+x.h+8)+(x.p===tree?10:4)};
+  const line=(a,b)=>{const x1=a.x+a.w,x2=b.x,m=(x1+x2)/2;
+    paths.push(`<path d="M${x1} ${a.y}C${m} ${a.y} ${m} ${b.y} ${x2} ${b.y}" stroke-width="${b.c?(1.5+Math.sqrt(b.count)*.55).toFixed(1):1.2}"/>`)};
+  tree.x=-tree.w/2;tree.y=0;
+  let t=0;for(const c of right)t=put(c,tree.w/2+80,t);
+  if(right.length)tree.y=(right[0].y+right[right.length-1].y)/2;
+  box=[1e9,1e9,-1e9,-1e9];
+  for(const x of list){x.el.style.left=x.x+'px';x.el.style.top=x.y-x.h/2+'px';
+    box=[Math.min(box[0],x.x),Math.min(box[1],x.y-x.h/2),Math.max(box[2],x.x+x.w),Math.max(box[3],x.y+x.h/2)];
+    for(const c of kids(x))line(x,c)}
+  $('lines').innerHTML=paths.join('')}
+const draw=()=>{map.style.transform=`translate(${tx}px,${ty}px) scale(${k})`};
+// Big sites known to refuse being framed: say so straight away instead of showing a blank pane.
+const REFUSE=/(^|\.)(google|youtube|youtu|facebook|messenger|instagram|reddit|github|twitter|x|linkedin|apple|microsoft|azure|visualstudio|sharepoint|service-now|medium|stackoverflow|etsy|ebay|amazon|nytimes|netflix|openai|bing|asb|trademe|tiktok|meetup|seek|indeed)\.(com|be|co\.nz|co|org)$/;
+let cur;
+function preview(x){if(cur)cur.el.classList.remove('on');cur=x;x.el.classList.add('on');
+  const u=new URL(x.u),host=u.hostname.replace(/^www\./,'');$('pt').textContent=x.n;$('pu').textContent=host+(u.pathname==='/'?'':u.pathname);$('go').href=x.u;
+  const http=location.protocol==='https:'&&u.protocol==='http:',no=http||REFUSE.test(host);$('tip').hidden=no;
+  if(no){const p=document.createElement('p');p.id='msg';p.textContent=http?host+" uses an older, unencrypted address, so it can't be previewed here. Use Open in new tab to visit it.":host+" doesn't allow previews inside other pages. Use Open in new tab to visit it.";$('view').replaceChildren(p)}
+  else{const f=document.createElement('iframe');f.title='Preview of '+x.n;f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');f.allow="camera 'none'; microphone 'none'; geolocation 'none'";f.src=x.u;$('view').replaceChildren(f)}
+  $('pane').hidden=false;last=stage.clientWidth;requestAnimationFrame(()=>seen(x))}
+function shut(){if($('pane').hidden)return;$('view').replaceChildren();$('pane').hidden=true;last=stage.clientWidth;if(cur){cur.el.classList.remove('on');cur.el.focus({preventScroll:true});cur=null}}
+const seen=x=>{const W=stage.clientWidth,H=stage.clientHeight,a=tx+x.x*k,b=a+x.w*k,y=ty+x.y*k;
+  if(b>W-16)tx-=b-W+16;else if(a<16)tx+=16-a;if(y<24)ty+=24-y;else if(y>H-84)ty-=y-H+84;glide()};
+let timer;const glide=()=>{map.classList.add('move');draw();clearTimeout(timer);timer=setTimeout(()=>map.classList.remove('move'),270)};
+function fit(slow){const W=stage.clientWidth,H=stage.clientHeight,[a,b,c,d]=box,low=narrow?.85:.75,foot=70;
+  k=Math.max(low,Math.min(1.1,(W-32)/(c-a),(H-foot)/(d-b)));
+  tx=(c-a)*k<=W-32?(W-(a+c)*k)/2:16-a*k;
+  ty=(d-b)*k<=H-foot?(H-foot+8-(b+d)*k)/2:(H-foot)/2-tree.y*k;
+  slow?glide():draw()}
+function toggle(x){if(query){x.p&&focusOn(x);return}
+  const sx=tx+x.x*k,sy=ty+x.y*k;x.open=!x.open;layout();save();
+  tx=sx-x.x*k;ty=sy-x.y*k;draw();
+  if(x.open){const cs=kids(x),W=stage.clientWidth,H=stage.clientHeight;let a=x.x,b=x.x+x.w;for(const c of cs){a=Math.min(a,c.x);b=Math.max(b,c.x+c.w)}
+    let nx=tx;if(b*k+nx>W-16)nx=W-16-b*k;if(a*k+nx<16)nx=16-a*k;
+    tx=nx;const top=ty+cs[0].y*k,bot=ty+cs[cs.length-1].y*k;
+    if((bot-top)<H-100){if(top<30)ty+=30-top;else if(bot>H-80)ty-=bot-H+80}else if(sy<60||sy>H-80)ty+=H/2-sy;
+    glide()}}
+const focusOn=x=>{const W=stage.clientWidth,H=stage.clientHeight;tx=W/2-(x.x+x.w/2)*k;ty=H/2-x.y*k;glide()};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(folders.filter(x=>x.open).map(x=>x.path)))}catch{}};
+function zoom(f,cx=stage.clientWidth/2,cy=stage.clientHeight/2){const n=Math.max(.2,Math.min(2.5,k*f));tx=cx-(cx-tx)*n/k;ty=cy-(cy-ty)*n/k;k=n}
+const say=()=>{$('sum').textContent=`${links.length} links in ${folders.length} folders`};
+function search(){query=$('q').value.trim().toLowerCase();const words=query.split(/\s+/);
+  if(query){const mark=(x,up)=>{const self=words.every(w=>x.text.includes(w));let any=self||up;
+      if(x.c)for(const c of x.c)any=mark(c,up||self&&!!x.p)||any;return x.hit=any};mark(tree,false);
+    const n=links.filter(x=>x.hit).length;$('sum').textContent=n===1?'1 link found':n+' links found'}else say();
+  $('none').hidden=!query||kids(tree).length>0;layout();fit();if(query&&narrow){const f=links.find(x=>x.hit);if(f)seen(f)}}
+const defaults=()=>folders.forEach(x=>x.open=false);
+$('q').oninput=search;$('fit').onclick=()=>fit(true);$('shut').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target!==$('q'))shut()});
+$('in').onclick=()=>{zoom(1.25);glide()};$('out').onclick=()=>{zoom(.8);glide()};
+$('close').onclick=()=>{$('q').value='';folders.forEach(x=>x.open=false);save();search()};
+const pts=new Map();let moved=false,start;
+const at=e=>{const r=stage.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+stage.addEventListener('pointerdown',e=>{if(e.target.closest('nav')||e.button)return;if(!pts.size)moved=false;pts.set(e.pointerId,at(e));start=at(e)});
+addEventListener('pointermove',e=>{const o=pts.get(e.pointerId);if(!o)return;const p=at(e);
+  if(!moved&&pts.size<2&&Math.hypot(p[0]-start[0],p[1]-start[1])<6)return;
+  if(!moved){moved=true;stage.classList.add('drag')}
+  if(pts.size===2){const q=[...pts].find(([i])=>i!==e.pointerId)[1],f=Math.hypot(p[0]-q[0],p[1]-q[1])/(Math.hypot(o[0]-q[0],o[1]-q[1])||1);zoom(f,(p[0]+q[0])/2,(p[1]+q[1])/2);tx+=(p[0]-o[0])/2;ty+=(p[1]-o[1])/2}
+  else{tx+=p[0]-o[0];ty+=p[1]-o[1]}
+  pts.set(e.pointerId,p);draw()});
+for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{pts.delete(e.pointerId);if(!pts.size)stage.classList.remove('drag')});
+stage.addEventListener('click',e=>{if(moved&&!e.target.closest('nav')){e.preventDefault();e.stopPropagation()}moved=false},true);
+stage.addEventListener('dragstart',e=>e.preventDefault());
+stage.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zoom(Math.exp(-e.deltaY*.01),...at(e));else{tx-=e.deltaX;ty-=e.deltaY}draw()},{passive:false});
+stage.addEventListener('scroll',()=>{stage.scrollLeft=stage.scrollTop=0});
+nodes.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const r=e.target.getBoundingClientRect(),s=stage.getBoundingClientRect();
+  if(r.left<s.left||r.right>s.right||r.top<s.top||r.bottom>s.bottom-70){tx+=(s.left+s.right-r.left-r.right)/2;ty+=(s.top+s.bottom-r.top-r.bottom)/2;glide()}});
+addEventListener('claude:export',e=>e.detail.setRows('#nodes',links.map(x=>({Folder:x.p.path.slice(1),Title:x.n,URL:x.u}))));
+narrow=stage.clientWidth<640;defaults();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))folders.forEach(x=>x.open=s.includes(x.path))}catch{}
+last=stage.clientWidth;say();layout();fit();
+document.fonts?.ready.then(()=>{layout();fit()});
+const ro=new ResizeObserver(()=>{if(Math.abs(stage.clientWidth-last)<2)return;last=stage.clientWidth;const n=last<640;if($('pane').hidden){if(n!==narrow){narrow=n;layout()}fit()}});ro.observe(stage);
+}</script></body></html>

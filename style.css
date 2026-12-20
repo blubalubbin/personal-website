@@ -1,0 +1,33 @@
+:root{--bg:#f2f2f7;--card:#fff;--ink:#000;--soft:#6c6c70;--line:#d8d8dc;--link:#0066cc;--av1:#a5abb8;--av2:#858994;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--ink:#fff;--soft:#a1a1a8;--line:#38383a;--link:#4da3ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:480px;margin:0 auto;padding:40px 16px 64px}
+a{color:var(--link);text-decoration:none}
+a:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:10px}
+h1{font-size:28px;font-weight:600;line-height:1.2;margin:12px 0 2px}
+.head{text-align:center;margin-bottom:22px}
+.avatar{width:104px;height:104px;margin:0 auto;border-radius:50%;background:linear-gradient(var(--av1),var(--av2));color:#fff;font-size:46px;font-weight:500;display:grid;place-items:center;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.sub{color:var(--soft);margin:0}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.act{background:var(--card);border-radius:10px;padding:10px 4px 8px;text-align:center;font-size:12px;color:var(--link)}
+.act svg{display:block;width:24px;height:24px;margin:0 auto 4px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act.off{color:var(--soft);opacity:.55}
+.group{background:var(--card);border-radius:10px;margin:0 0 20px;padding:0;list-style:none;overflow:hidden}
+.group>li+li{border-top:1px solid var(--line);margin-left:16px}
+.group>li+li>.row{margin-left:-16px}
+.row{display:block;padding:11px 16px;overflow-wrap:anywhere}
+.row small{display:block;font-size:14px;color:var(--ink)}
+.row .val{color:var(--link)}
+.site{display:flex;align-items:center;gap:12px;color:var(--ink)}
+.site .t{flex:1;min-width:0}
+.site strong{font-weight:500;display:block}
+.site .d{display:block;font-size:14px;color:var(--soft)}
+.site .n{display:block;font-size:14px;margin-top:4px}
+.site .go{color:var(--soft);font-size:20px}
+a.row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+h2{font-size:15px;font-weight:600;color:var(--soft);margin:26px 16px 7px}
+.back{display:inline-block;margin:-18px 0 14px;padding:6px 0}
+.page h1{font-size:34px;font-weight:700;margin:0 0 6px}
+.page .sub{margin-bottom:8px}

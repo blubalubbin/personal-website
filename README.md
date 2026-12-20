@@ -1,0 +1,19 @@
+# Personal website
+
+Plain HTML, CSS and JavaScript. There is nothing to install or build: open `index.html` in a browser.
+
+| File | What it is |
+| --- | --- |
+| `me.js` | Your details for the homepage. Edit this first. |
+| `tim.vcf` | The contact card visitors download. Keep it in step with `me.js`. |
+| `sites.js` | The list on the Websites I Like page. |
+| `bookmarks.js` | The folders and links on the Bookmarks mindmap. |
+| `index.html`, `websites.html`, `bookmarks.html`, `style.css` | The pages and their look. |
+
+## Publish with GitHub Pages
+
+1. Push this repository to GitHub.
+2. Open **Settings > Pages**.
+3. Choose **Deploy from a branch**, then `main` and `/ (root)`.
+
+Everything in this repository is public once published.
