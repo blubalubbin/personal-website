@@ -6,7 +6,7 @@ Plain HTML, CSS and JavaScript. There is nothing to install or build: open `inde
 | --- | --- |
 | `me.js` | Your details for the homepage. Edit this first. |
 | `tim.vcf` | The contact card visitors download. Keep it in step with `me.js`. |
-| `sites.js` | The list on the Websites I Like page. |
+| `sites.js` | The list on the Websites I Like page, also shown as a node on the Bookmarks mindmap. |
 | `bookmarks.js` | The folders and links on the Bookmarks mindmap. |
 | `index.html`, `websites.html`, `bookmarks.html`, `style.css` | The pages and their look. |
 

@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Bookmarks</title>
-<meta name="description" content="A mindmap of things I have bookmarked">
+<meta name="description" content="A mindmap of things I have bookmarked and personal sites I like">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap">
 <style>
-/* Yellow pad, black marker, white labels; cobalt for links. Branch thickness = number of links. */
-:root{color-scheme:light dark;--bg:light-dark(#ffd63d,#1b190f);--ink:light-dark(#16140d,#ffe27a);--card:light-dark(#fff,#302c1a);--on:light-dark(#ffd63d,#1b190f);--link:light-dark(#1530a8,#b9c6ff)}
+/* Yellow pad, black marker, white labels; cobalt for links, blue for sites from the repository. Branch thickness = number of links. */
+:root{color-scheme:light dark;--bg:light-dark(#ffd63d,#1b190f);--ink:light-dark(#16140d,#ffe27a);--card:light-dark(#fff,#302c1a);--on:light-dark(#ffd63d,#1b190f);--link:light-dark(#1530a8,#b9c6ff);--pub:light-dark(#ffb0cb,#8a2450);--blue:light-dark(#9cc8ff,#1f4f94);--ptext:light-dark(#16140d,#ffeaf2)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -30,6 +30,16 @@ button.n span{margin-left:8px;opacity:.8;font-size:14px}
 button.n[aria-expanded=true]{background:var(--ink);color:var(--on)}
 button.root{height:64px;border-radius:32px;padding:0 26px;font-size:24px;font-weight:700}
 a.n{height:30px;line-height:30px;max-width:330px;overflow:hidden;text-overflow:ellipsis;color:var(--link);text-decoration:none;padding:0 6px;border-radius:6px}
+button.hi{background:var(--hi)}button.part{background:linear-gradient(90deg,var(--hi) 50%,var(--card) 50%)}
+button.hi[aria-expanded=true],button.part[aria-expanded=true]{background:var(--ink);color:var(--on);box-shadow:0 0 0 4px var(--hi)}
+button.part[aria-expanded=true]{box-shadow:-4px 0 0 2px var(--hi)}
+a.n{background:var(--card)}a.hi{background:var(--hi);color:var(--ptext)}
+body[data-view=source]{--hi:var(--blue)}body[data-view=shared]{--hi:var(--pub)}
+#views,#key{display:flex;flex-wrap:wrap;align-items:center;gap:6px}#views button,#key button,#key i{flex:none}#views[hidden]{display:none}
+#views button,#key button{height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:22px;background:var(--card);cursor:pointer;display:flex;align-items:center;gap:8px;white-space:nowrap}
+#views button{border-radius:0 22px 22px 0;margin-left:-8px}#views button:first-of-type{border-radius:22px 0 0 22px;margin-left:0}
+#views button[aria-pressed=true],#key button[aria-pressed=true]{background:var(--ink);color:var(--on)}
+#key i{width:20px;height:20px;border-radius:50%;background:var(--card);border:2px solid var(--ink)}#yes i{background:var(--hi)}#key button[aria-pressed=true] i{border-color:var(--on)}
 #home{color:var(--link);text-decoration:none;padding:10px 0}
 a.n:hover{text-decoration:underline}
 nav{position:absolute;right:16px;bottom:16px;display:flex;gap:6px;z-index:2}
@@ -48,34 +58,50 @@ nav button{height:44px;min-width:44px;padding:0 14px;border:2px solid var(--ink)
 #view iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #msg{margin:0;padding:32px 24px;font-size:18px;max-width:34em}
 #tip{margin:0;padding:8px 12px;font-size:14px;border-top:2px solid var(--ink)}
-a.n.on{background:var(--link);color:var(--card)}
+a.n.n.on{background:var(--link);color:var(--card)}
 @media(max-width:860px){#work{flex-direction:column}#pane{flex-basis:58%;border-left:0;border-top:2px solid var(--ink)}}
 </style></head><body>
 <header><a id="home" href="index.html">‹ Tim</a><h1>Bookmarks</h1><p id="sum" aria-live="polite"></p>
+<div id="key" role="group" aria-label="Show only"><button id="yes" aria-pressed="false"><i></i><span></span></button><button id="no" aria-pressed="false"><i></i><span></span></button></div>
 <input id="q" type="search" placeholder="Search links and folders" aria-label="Search links and folders" autocomplete="off"></header>
 <div id="work"><main id="stage"><div id="map"><svg aria-hidden="true" id="lines"></svg><div id="nodes"></div></div>
 <p id="none" hidden>No bookmarks match that search.</p>
 <nav aria-label="Map controls"><button id="close">Close folders</button><button id="fit">Fit</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></main>
-<aside id="pane" aria-label="Website preview" hidden><div id="bar"><div><strong id="pt"></strong><small id="pu"></small></div><a id="go" target="_blank" rel="noopener noreferrer">Open in new tab</a><button id="shut">Close</button></div>
+<aside id="pane" aria-label="Website preview" hidden><div id="bar"><div><strong id="pt"></strong><small id="pu"></small><small id="loc"></small></div><a id="go" target="_blank" rel="noopener noreferrer">Open in new tab</a><button id="shut">Close</button></div>
 <div id="view"></div><p id="tip">Blank, or an error? Many sites refuse to be previewed. Open those in a new tab.</p></aside></div>
 <script src="bookmarks.js"></script>
+<script src="sites.js"></script>
 <script>{
 const $=i=>document.getElementById(i),stage=$('stage'),map=$('map'),nodes=$('nodes');
-const tree=window.BOOKMARKS,all=[],KEY='site-bookmarks-open';
+const tree=window.BOOKMARKS,rule=window.PUBLIC,VKEY='site-bookmarks-view',all=[],KEY='site-bookmarks-open';
 let tx=0,ty=0,k=1,query='',narrow=false;
-const prep=(x,p,path)=>{x.p=p;x.path=path;x.text=(x.n+' '+(x.u||'')).toLowerCase();all.push(x);
+// Personal sites come from the website repository (sites.js), not from Safari. They get their own node.
+const host=u=>new URL(u).hostname.replace(/^www\./,''),saved=new Set();
+const scan=x=>x.u?saved.add(host(x.u)):x.c.forEach(scan);scan(tree);
+const home=rule?tree.c.find(c=>c.n==='special interests'):tree;
+home.c.splice(home.c.length>>1,0,{n:'personal sites',repo:true,c:window.SITES.map(g=>({n:g.group,c:g.items.map(s=>({n:s.name,u:s.url,d:s.about}))}))});
+const prep=(x,p,path)=>{x.p=p;x.path=path;x.repo=x.repo||!!p&&!!p.repo;x.text=(x.n+' '+(x.u||'')+' '+(x.d||'')).toLowerCase();all.push(x);
   if(x.c){x.c.forEach(c=>prep(c,x,path+'/'+c.n));x.count=x.c.reduce((s,c)=>s+(c.c?c.count:1),0)}};
 prep(tree,null,'');
+// How the map is coloured. "test" decides which links get the highlight.
+const VIEWS={source:{yes:'Repository',no:'Safari Bookmark',test:x=>x.repo}};
+let view='source',only='';
+const label=(v,x)=>VIEWS[v][VIEWS[v].test(x)?'yes':'no'];
+const paint=x=>{if(x.u)x.hi=VIEWS[view].test(x)?1:0;else{x.c.forEach(paint);x.his=x.c.reduce((s,c)=>s+(c.c?c.his:c.hi),0);x.hi=x.his===x.count?1:x.his?.5:0}
+  if(x.el){x.el.classList.toggle('hi',x.hi===1);x.el.classList.toggle('part',x.hi===.5)}};
+const shown=x=>!only||(only==='yes'?x.hi>0:x.hi<1),tally=x=>!only?x.count:only==='yes'?x.his:x.count-x.his;
 const links=all.filter(x=>x.u),folders=all.filter(x=>x.c&&x.p);
+const info=x=>(x.repo&&saved.has(host(x.u))?'Repository, also a Safari Bookmark':label('source',x))+(rule?' · '+label('shared',x):'');
 const el=x=>{if(x.el)return x.el;
-  const e=x.el=document.createElement(x.c?'button':'a');e.className='n'+(x.p?'':' root');e.textContent=x.n;
+  const e=x.el=document.createElement(x.c?'button':'a');e.className='n'+(x.p?'':' root')+(x.hi===1?' hi':x.hi?' part':'');e.textContent=x.n;
   if(x.c){if(x.p){const s=document.createElement('span');s.textContent=x.count;e.append(s);e.onclick=()=>toggle(x)}else e.onclick=()=>fit(true)}
-  else{e.href=x.u;e.target='_blank';e.rel='noopener noreferrer';e.title=x.n+'\n'+x.u;e.draggable=false;e.onclick=v=>{if(v.metaKey||v.ctrlKey||v.shiftKey)return;v.preventDefault();preview(x)}}
+  else{e.href=x.u;e.target='_blank';e.rel='noopener noreferrer';e.title=[x.n,x.d,x.u,info(x)].filter(Boolean).join('\n');e.draggable=false;e.onclick=v=>{if(v.metaKey||v.ctrlKey||v.shiftKey)return;v.preventDefault();preview(x)}}
   return e};
-const kids=x=>!x.c?[]:(query?x.c.filter(c=>c.hit):(!x.p||x.open)?x.c:[]);
+const kids=x=>!x.c?[]:(query?x.c.filter(c=>c.hit):(!x.p||x.open)?x.c:[]).filter(shown);
 let box,last=0;
 function layout(){
   const right=kids(tree);
+  for(const x of folders)if(x.el)x.el.lastChild.textContent=tally(x);
   const list=[];const walk=x=>{list.push(x);kids(x).forEach(walk)};walk(tree);
   const act=document.activeElement;nodes.replaceChildren(...list.map(el));if(act&&act.isConnected&&act!==document.body)act.focus({preventScroll:true});
   for(const x of list){x.w=x.el.offsetWidth;x.h=x.el.offsetHeight;if(x.c&&x.p)x.el.setAttribute('aria-expanded',kids(x).length>0)}
@@ -99,9 +125,9 @@ const draw=()=>{map.style.transform=`translate(${tx}px,${ty}px) scale(${k})`};
 const REFUSE=/(^|\.)(google|youtube|youtu|facebook|messenger|instagram|reddit|github|twitter|x|linkedin|apple|microsoft|azure|visualstudio|sharepoint|service-now|medium|stackoverflow|etsy|ebay|amazon|nytimes|netflix|openai|bing|asb|trademe|tiktok|meetup|seek|indeed)\.(com|be|co\.nz|co|org)$/;
 let cur;
 function preview(x){if(cur)cur.el.classList.remove('on');cur=x;x.el.classList.add('on');
-  const u=new URL(x.u),host=u.hostname.replace(/^www\./,'');$('pt').textContent=x.n;$('pu').textContent=host+(u.pathname==='/'?'':u.pathname);$('go').href=x.u;
-  const http=location.protocol==='https:'&&u.protocol==='http:',no=http||REFUSE.test(host);$('tip').hidden=no;
-  if(no){const p=document.createElement('p');p.id='msg';p.textContent=http?host+" uses an older, unencrypted address, so it can't be previewed here. Use Open in new tab to visit it.":host+" doesn't allow previews inside other pages. Use Open in new tab to visit it.";$('view').replaceChildren(p)}
+  const u=new URL(x.u),at=host(x.u);$('pt').textContent=x.n;$('pu').textContent=at+(u.pathname==='/'?'':u.pathname);$('loc').textContent=info(x);$('go').href=x.u;
+  const http=location.protocol==='https:'&&u.protocol==='http:',no=http||REFUSE.test(at);$('tip').hidden=no;
+  if(no){const p=document.createElement('p');p.id='msg';p.textContent=http?at+" uses an older, unencrypted address, so it can't be previewed here. Use Open in new tab to visit it.":at+" doesn't allow previews inside other pages. Use Open in new tab to visit it.";$('view').replaceChildren(p)}
   else{const f=document.createElement('iframe');f.title='Preview of '+x.n;f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups');f.allow="camera 'none'; microphone 'none'; geolocation 'none'";f.src=x.u;$('view').replaceChildren(f)}
   $('pane').hidden=false;last=stage.clientWidth;requestAnimationFrame(()=>seen(x))}
 function shut(){if($('pane').hidden)return;$('view').replaceChildren();$('pane').hidden=true;last=stage.clientWidth;if(cur){cur.el.classList.remove('on');cur.el.focus({preventScroll:true});cur=null}}
@@ -128,10 +154,18 @@ const say=()=>{$('sum').textContent=`${links.length} links in ${folders.length} 
 function search(){query=$('q').value.trim().toLowerCase();const words=query.split(/\s+/);
   if(query){const mark=(x,up)=>{const self=words.every(w=>x.text.includes(w));let any=self||up;
       if(x.c)for(const c of x.c)any=mark(c,up||self&&!!x.p)||any;return x.hit=any};mark(tree,false);
-    const n=links.filter(x=>x.hit).length;$('sum').textContent=n===1?'1 link found':n+' links found'}else say();
-  $('none').hidden=!query||kids(tree).length>0;layout();fit();if(query&&narrow){const f=links.find(x=>x.hit);if(f)seen(f)}}
+    const n=links.filter(x=>x.hit&&shown(x)).length;$('sum').textContent=n===1?'1 link found':n+' links found'}else say();
+  $('none').hidden=!query||kids(tree).length>0;layout();fit();if(query&&narrow){const f=links.find(x=>x.hit&&shown(x));if(f)seen(f)}}
 const defaults=()=>folders.forEach(x=>x.open=false);
-$('q').oninput=search;$('fit').onclick=()=>fit(true);$('shut').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target!==$('q'))shut()});
+$('q').oninput=search;
+const setView=v=>{view=v;only='';paint(tree);stage.dataset.view=document.body.dataset.view=v;
+  for(const b of document.querySelectorAll('#views button'))b.setAttribute('aria-pressed',b.value===v);
+  for(const s of['yes','no']){const b=$(s),n=s==='yes'?tree.his:tree.count-tree.his;b.lastChild.textContent=`${VIEWS[v][s]} (${n})`;b.setAttribute('aria-pressed',false)}};
+for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{const had=only;setView(b.value);try{localStorage.setItem(VKEY,view)}catch{}if(had)search();else layout(),draw()};
+for(const s of['yes','no'])$(s).onclick=()=>{only=only===s?'':s;for(const t of['yes','no'])$(t).setAttribute('aria-pressed',only===t);search()};
+try{if(rule&&localStorage.getItem(VKEY)==='shared')view='shared'}catch{}
+setView(view);
+$('fit').onclick=()=>fit(true);$('shut').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target!==$('q'))shut()});
 $('in').onclick=()=>{zoom(1.25);glide()};$('out').onclick=()=>{zoom(.8);glide()};
 $('close').onclick=()=>{$('q').value='';folders.forEach(x=>x.open=false);save();search()};
 const pts=new Map();let moved=false,start;
@@ -150,7 +184,7 @@ stage.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey||e.metaKey)zo
 stage.addEventListener('scroll',()=>{stage.scrollLeft=stage.scrollTop=0});
 nodes.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const r=e.target.getBoundingClientRect(),s=stage.getBoundingClientRect();
   if(r.left<s.left||r.right>s.right||r.top<s.top||r.bottom>s.bottom-70){tx+=(s.left+s.right-r.left-r.right)/2;ty+=(s.top+s.bottom-r.top-r.bottom)/2;glide()}});
-addEventListener('claude:export',e=>e.detail.setRows('#nodes',links.map(x=>({Folder:x.p.path.slice(1),Title:x.n,URL:x.u}))));
+addEventListener('claude:export',e=>e.detail.setRows('#nodes',links.map(x=>({Folder:x.p.path.slice(1),Title:x.n,URL:x.u,Location:info(x)}))));
 narrow=stage.clientWidth<640;defaults();
 try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))folders.forEach(x=>x.open=s.includes(x.path))}catch{}
 last=stage.clientWidth;say();layout();fit();
