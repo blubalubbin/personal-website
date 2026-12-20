@@ -8,7 +8,7 @@
   const sec = hms => (Date.parse(M.t0.slice(0, 11) + hms + "Z") - T0) / 1000;
 
   // Settings: the sheet changes these
-  const opt = { view: "all", credit: "counter", time: "hours", tokens: "all", tz: "local" };
+  const opt = { view: "all", credit: "meters", time: "speed", tokens: "all", tz: "local" };
 
   // ---- Totals at time t (seconds after my first message) ----
   const frac = (t, s, e) => e <= s ? (t >= e ? 1 : 0) : Math.min(1, Math.max(0, (t - s) / (e - s)));
@@ -108,7 +108,7 @@
         [B.commits - A.commits, n => "+" + n + " commit" + (n === 1 ? "" : "s")],
         [B.hours - A.hours, n => "+" + n.toFixed(1) + " agent hrs"],
         [B.tokens - A.tokens, n => "+" + big(n) + " tokens"],
-        [B.money - A.money, n => "+" + money(n) + (opt.credit === "counter" ? " credit" : " metered")],
+        [B.money - A.money, n => "+" + money(n) + " credit"],
         [B.artifacts - A.artifacts, n => "+" + n + " published"],
         [B.pushes - A.pushes, n => "+" + n + " pushed to GitHub"]
       ];
@@ -122,22 +122,57 @@
    [F.commits, "git commits"],
    [F.hours.toFixed(1), "agent hours in one hour of clock time"],
    [big(M.totals.tokens), "tokens, " + big(M.totals.output_tokens) + " of them output"],
-   ["≈" + money(C.end - C.start), "credit used, of the $400 I could have"],
+   ["≈" + money(sumTurns(END, "cost")), "credit by the session meters. My usage page moved about " + money(C.end - C.start) + " of the $400 I could have used"],
    [M.totals.artifacts, "pages and widgets published"],
    [M.totals.pushes, "private repos on GitHub"]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", l)); tot.append(d); });
 
-  // ---- Sparkline (desktop rail) ----
-  const spark = $("#spark");
-  const drawSpark = () => {
-    if (!spark) return;
-    const W = 172, H = 34, pts = [];
-    for (let t = 0; t <= END; t += 30) pts.push([t, measures(t).money]);
-    const max = Math.max(...pts.map(p => p[1])) || 1;
-    const X = t => (t / END) * W, Y = v => H - 3 - (v / max) * (H - 6);
-    const path = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
-    spark.innerHTML = `<path d="${path}" fill="none" stroke="var(--dot)" stroke-width="1.5" stroke-dasharray="3 2"/>` +
-      (opt.credit === "counter" ? `<circle cx="${X(C.start_t)}" cy="${Y(0)}" r="2.5" fill="var(--dot)"/><circle cx="${X(C.end_t)}" cy="${Y(measures(C.end_t).money)}" r="2.5" fill="var(--dot)"/>` : "") +
-      `<line id="spark-now" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--soft)" stroke-width="1"/>`;
+  // ---- Small chart of one total over the hour (tap a total to switch) ----
+  const charts = {
+    agents: { name: "Agents", f: v => v.agents, est: false },
+    commits: { name: "Commits", f: v => v.commits, est: false },
+    time: { name: () => opt.time === "hours" ? "Agent hours" : "Agents at once", f: v => opt.time === "hours" ? v.hours : v.parallel, est: false },
+    tokens: { name: () => opt.tokens === "all" ? "Tokens" : "Output tokens", f: v => v.tokens, est: true },
+    money: { name: () => opt.credit === "counter" ? "Credit (usage page)" : "Credit (session meters)", f: v => v.money, est: true }
+  };
+  let chartK = "time", hinted = true, series = [], peak = 1;
+  const svgs = [...document.querySelectorAll(".trend svg")];
+  const NS = "http://www.w3.org/2000/svg";
+  const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const nameOf = c => typeof c.name === "function" ? c.name() : c.name;
+  function drawTrend() {
+    const c = charts[chartK];
+    series = []; for (let t = 0; t <= END; t += 20) series.push([t, c.f(measures(t))]);
+    series.push([END, c.f(measures(END))]);
+    peak = Math.max(...series.map(p => p[1])) || 1;
+    svgs.forEach((svg, n) => {
+      const r = svg.getBoundingClientRect();
+      if (!r.width) { svg._X = null; svg.replaceChildren(); return; } // hidden at this screen size
+      const W = r.width, H = r.height;
+      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const X = t => (t / END) * W, Y = v => H - 1 - (v / peak) * (H - 4); // the progress line below is the time axis
+      const d = series.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+      const dash = c.est ? { "stroke-dasharray": "4 3" } : {};
+      const id = "trend-clip-" + n;
+      svg.replaceChildren(
+        mk("clipPath", { id }),
+        mk("path", { d, fill: "none", stroke: "var(--soft)", "stroke-opacity": ".35", "stroke-width": 2, ...dash }),
+        mk("path", { d, fill: "none", stroke: "var(--dot)", "stroke-width": 2, "clip-path": `url(#${id})`, ...dash }),
+        mk("circle", { r: 3, fill: "var(--dot)", class: "now" })
+      );
+      svg.firstChild.append(mk("rect", { x: -4, y: -4, height: H + 8, width: 0 }));
+      if (chartK === "money" && opt.credit === "counter") // the two points read off the usage page, solid
+        [[C.start_t, 0], [C.end_t, C.end - C.start]].forEach(([t, v]) => svg.insertBefore(mk("circle", { cx: X(t), cy: Y(v), r: 2.5, fill: "none", stroke: "var(--ink)", "stroke-width": 1.2 }), svg.querySelector(".now")));
+      svg._X = X; svg._Y = Y;
+    });
+    document.querySelectorAll("[data-c]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.c === chartK)));
+    const bar = $(".bar"); if (bar && bar.offsetHeight) document.documentElement.style.setProperty("--barH", bar.offsetHeight + "px");
+    lastKey = "";
+  }
+  const chartLabel = () => nameOf(charts[chartK]) + " over the hour" + (charts[chartK].est ? ", dashed where estimated" : "") + (hinted ? ". Tap a total to chart it." : "");
+  document.querySelectorAll("[data-c]").forEach(b => (b.onclick = () => { chartK = b.dataset.c; hinted = false; drawTrend(); update(); }));
+  const valueAt = t => { // straight-line between the chart's own points
+    const i = Math.min(series.length - 1, Math.floor(t / 20)), a = series[i], b = series[i + 1] || a;
+    return b[0] === a[0] ? a[1] : a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]);
   };
 
   // ---- Scroll position → moment in the hour ----
@@ -164,25 +199,30 @@
 
   const outs = [...document.querySelectorAll("[data-m]")];
   const bars = [...document.querySelectorAll(".progress i")];
-  let lastKey = "", nowLine = null;
+  let lastKey = "";
   function update() {
     const t = atBottom() ? END : Math.max(0, Math.min(END, timeAt(scrollY + innerHeight * 0.4)));
     const v = measures(t);
     const vals = { agents: String(Math.floor(v.agents)), commits: String(v.commits), time: fmtTime(v), tokens: big(v.tokens), money: money(v.money), clock: clock(t),
-      timeLabel: opt.time === "hours" ? "Agent hrs" : "At once", tokLabel: opt.tokens === "all" ? "Tokens" : "Output", moneyLabel: opt.credit === "counter" ? "Credit" : "Metered" };
+      timeLabel: opt.time === "hours" ? "Agent hrs" : "At once", tokLabel: opt.tokens === "all" ? "Tokens" : "Output", moneyLabel: "Credit" };
+    vals.chartLabel = chartLabel();
+    vals.chartShort = hinted ? "Tap a total to chart it" : "Charting " + nameOf(charts[chartK]).toLowerCase() + (charts[chartK].est ? ", dashed = estimate" : "");
     const key = JSON.stringify(vals);
     if (key !== lastKey) { lastKey = key; for (const o of outs) o.textContent = vals[o.dataset.m]; }
     const k = t / END;
     for (const b of bars) b.style.transform = "scaleX(" + k.toFixed(4) + ")";
-    nowLine = nowLine && nowLine.isConnected ? nowLine : $("#spark-now");
-    if (nowLine) { const x = (k * 172).toFixed(1); nowLine.setAttribute("x1", x); nowLine.setAttribute("x2", x); }
+    for (const svg of svgs) if (svg._X) {
+      const r = svg.querySelector("clipPath rect"), dot = svg.querySelector(".now"), x = svg._X(t);
+      r.setAttribute("width", (x + 4).toFixed(1));
+      dot.setAttribute("cx", x.toFixed(1)); dot.setAttribute("cy", svg._Y(valueAt(t)).toFixed(1));
+    }
   }
   let raf = 0;
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; update(); }); };
   function remeasure() { measure(); update(); }
   addEventListener("scroll", onScroll, { passive: true });
   let lastW = innerWidth;
-  addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; remeasure(); } });
+  addEventListener("resize", () => { if (innerWidth !== lastW) { lastW = innerWidth; drawTrend(); remeasure(); } });
   if ("ResizeObserver" in window) new ResizeObserver(() => remeasure()).observe(feed);
 
   // ---- Settings sheet ----
@@ -197,7 +237,7 @@
     document.documentElement.classList.toggle("locked", open);
     gears.forEach(g => g.setAttribute("aria-expanded", String(open)));
   };
-  const openSheet = btn => { stopReplay(); opener = btn; setOpen(true); $(".close", sheet).focus(); };
+  const openSheet = btn => { stopReplay(); stopTour(); opener = btn; setOpen(true); $(".close", sheet).focus(); };
   const closeSheet = () => { if (!sheet.classList.contains("open")) return; setOpen(false); if (opener) opener.focus(); };
   gears.forEach(b => (b.onclick = () => openSheet(b)));
   $(".close", sheet).onclick = closeSheet; scrim.onclick = closeSheet;
@@ -211,23 +251,24 @@
     }
   });
   const helps = {
-    view: { all: "Everything that happened between my messages.", prompts: "Only what I typed: 22 messages, most of them a sentence or two." },
+    view: { all: "My messages, Claude's replies and what happened between them.", prompts: "Only what I typed: 22 messages, most of them a sentence or two.", actions: "Only what happened: the work behind the scenes, with no messages." },
     credit: { counter: "From my usage page: $47 at 8:09 pm, read off the page, and about $270 just before the 9 pm reset, from memory. The curve between follows how hard the agents were working.", meters: "What each thread's own usage meter added up to, about $293, not counting the chat I was in. That is more than the counter moved, so the $270 I remember may be low." },
     time: { hours: "Time spent waiting on the model's answers, added up across every thread and helper.", speed: "Agent hours divided by the clock time so far: how many agents were working at once, on average." },
     tokens: { all: "Every token the model read or wrote. Most are the same context read again on each step, which is cheap.", out: "Only the output the model wrote: code, pages, reviews and replies." },
     tz: { local: "My time, in Auckland.", utc: "The same moments in UTC." }
   };
+  const syncs = [];
   document.querySelectorAll(".seg").forEach(seg => {
     const k = seg.dataset.k, help = seg.parentElement.querySelector("small");
     const sync = () => { seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === opt[k]))); if (help) help.textContent = helps[k][opt[k]]; };
     seg.onclick = e => {
       const b = e.target.closest("button"); if (!b) return;
-      opt[k] = b.dataset.v; sync();
-      if (k === "view") document.body.classList.toggle("prompts-only", opt.view === "prompts");
+      opt[k] = b.dataset.v; syncs.forEach(f => f());
+      if (k === "view") { document.body.classList.toggle("prompts-only", opt.view === "prompts"); document.body.classList.toggle("actions-only", opt.view === "actions"); }
       if (k === "tz") relabel();
-      drawChips(); drawSpark(); lastKey = ""; nowLine = null; remeasure();
+      drawChips(); drawTrend(); remeasure();
     };
-    sync();
+    syncs.push(sync); sync();
   });
 
   // ---- Replay the hour in 60 seconds, at an even clock speed ----
@@ -238,7 +279,7 @@
     closeSheet(); measure();
     const off = innerHeight * 0.4, t0 = performance.now();
     let startT = timeAt(scrollY + off); if (startT > END * 0.85) startT = 0;
-    document.body.classList.add("replaying");
+    stopTour(); document.body.classList.add("replaying");
     const step = now => {
       const k = Math.min(1, (now - t0) / 60000), t = startT + (END - startT) * k;
       scrollTo(0, yAt(t) - off);
@@ -249,6 +290,48 @@
   ["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, stopReplay, { passive: true }));
   addEventListener("pointerdown", e => { if (!(e.target.closest && e.target.closest("#replay"))) stopReplay(); }, { passive: true });
 
-  drawChips(); drawSpark(); remeasure();
-  addEventListener("load", remeasure);
+  // ---- Tour: glide slowly from prompt to prompt (or card to card), then back again ----
+  const tourBtns = [...document.querySelectorAll(".tour")];
+  let touring = false, tourDir = 1, tourIdx = -1, tourTimer = 0, tourAnim = 0;
+  const stops = () => anchors.filter(a => a.classList.contains(opt.view === "actions" ? "act" : "me") && a.offsetParent);
+  const glideTo = (y, ms, done) => {
+    const y0 = scrollY, t0 = performance.now();
+    if (reduce || ms <= 0) { scrollTo(0, y); done(); return; }
+    const step = now => {
+      const k = Math.min(1, (now - t0) / ms), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      scrollTo(0, y0 + (y - y0) * e);
+      if (k < 1) tourAnim = requestAnimationFrame(step); else { tourAnim = 0; done(); }
+    };
+    tourAnim = requestAnimationFrame(step);
+  };
+  const tourNext = () => {
+    if (!touring) return;
+    const ps = stops(); if (!ps.length) return stopTour();
+    if (tourIdx < 0) { // start from the stop nearest the reading line
+      const line = scrollY + innerHeight * 0.4, i = ps.findIndex(p => p.getBoundingClientRect().top + scrollY > line);
+      tourIdx = i < 0 ? ps.length - 1 : Math.max(0, i - 1);
+      if (tourIdx === ps.length - 1) tourDir = -1;
+    } else {
+      if (tourIdx + tourDir >= ps.length || tourIdx + tourDir < 0) tourDir = -tourDir;
+      tourIdx += tourDir;
+    }
+    const y = ps[tourIdx].getBoundingClientRect().top + scrollY - innerHeight * 0.4 + 10;
+    glideTo(y, 2600, () => { tourTimer = setTimeout(tourNext, reduce ? 4000 : 2200); });
+  };
+  function stopTour() {
+    if (!touring) return;
+    touring = false; clearTimeout(tourTimer); cancelAnimationFrame(tourAnim); tourAnim = 0; tourIdx = -1;
+    tourBtns.forEach(b => { b.textContent = "Tour"; b.setAttribute("aria-pressed", "false"); });
+  }
+  tourBtns.forEach(b => (b.onclick = () => {
+    if (touring) return stopTour();
+    stopReplay(); touring = true; tourDir = 1; tourIdx = -1;
+    tourBtns.forEach(x => { x.textContent = "Pause"; x.setAttribute("aria-pressed", "true"); });
+    tourNext();
+  }));
+  const offTour = e => { if (!(e.target && e.target.closest && e.target.closest(".tour"))) stopTour(); };
+  ["wheel", "touchstart", "keydown"].forEach(ev => addEventListener(ev, offTour, { passive: true }));
+
+  drawChips(); drawTrend(); remeasure();
+  addEventListener("load", () => { drawTrend(); remeasure(); });
 })();

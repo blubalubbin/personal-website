@@ -6,7 +6,7 @@
 <title>One hour, 331 agents</title>
 <meta name="description" content="What I typed, and what happened, while using up Claude credit before it reset: every prompt, what it set off, and a running tally of agents, commits, agent hours, tokens and credit.">
 <link rel="stylesheet" href="../style.css?v=2">
-<link rel="stylesheet" href="one-hour/sprint.css?v=3">
+<link rel="stylesheet" href="one-hour/sprint.css?v=5">
 </head>
 <body class="sprint">
 <main class="page post">
@@ -22,18 +22,20 @@
   </ul>
 
   <div class="bar" role="region" aria-label="Running totals at this point in the hour">
-    <div class="bar-top"><time data-m="clock">8:05 pm</time><button class="gear" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false">Settings</button></div>
-    <div class="cells">
-      <div class="cell"><b data-m="agents">0</b><span>Agents</span></div>
-      <div class="cell"><b data-m="commits">0</b><span>Commits</span></div>
-      <div class="cell"><b data-m="time">0.0</b><span data-m="timeLabel">Agent hrs</span></div>
-      <div class="cell"><b data-m="tokens">0</b><span data-m="tokLabel">Tokens</span></div>
-      <div class="cell"><b><span class="approx" aria-hidden="true">≈</span><span class="vh">about </span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span></div>
+    <div class="bar-top"><time data-m="clock">8:05 pm</time><span class="chartname" data-m="chartShort">Tap a total to chart it</span><span class="tools"><button class="tour" type="button" aria-pressed="false" aria-label="Tour: scroll slowly between prompts">Tour</button><button class="gear" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false">Settings</button></span></div>
+    <div class="cells" role="group" aria-label="Choose a total to chart">
+      <button class="cell" type="button" data-c="agents" aria-pressed="false"><b data-m="agents">0</b><span>Agents</span></button>
+      <button class="cell" type="button" data-c="commits" aria-pressed="false"><b data-m="commits">0</b><span>Commits</span></button>
+      <button class="cell" type="button" data-c="time" aria-pressed="true"><b data-m="time">0.0</b><span data-m="timeLabel">At once</span></button>
+      <button class="cell" type="button" data-c="tokens" aria-pressed="false"><b data-m="tokens">0</b><span data-m="tokLabel">Tokens</span></button>
+      <button class="cell" type="button" data-c="money" aria-pressed="false"><b><span class="approx" aria-hidden="true">≈</span><span class="vh">about </span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span></button>
     </div>
+    <figure class="trend"><svg aria-hidden="true"></svg><figcaption data-m="chartLabel">Agents at once over the hour. Tap a total to chart it.</figcaption></figure>
     <div class="progress" aria-hidden="true"><i></i></div>
   </div>
 
-  <div class="chathead"><span class="mark" aria-hidden="true">1h</span><div><b>Me and Claude</b><span>Sunday 20 December, 8:05 to 9:04 pm</span></div></div>
+  <div class="chathead"><span class="mark" aria-hidden="true">1h</span><div><b>Me and Claude</b><span>Sunday 20 December, 8:05 to 9:04 pm</span></div>
+    <div class="seg viewseg" data-k="view" role="group" aria-label="View"><button type="button" data-v="all">Chat</button><button type="button" data-v="actions">Actions</button></div></div>
   <ol class="feed" id="feed"></ol>
 
   <section class="end">
@@ -96,12 +98,16 @@
 
 <aside class="rail" role="region" aria-label="Running totals at this point in the hour">
   <time data-m="clock">8:05 pm</time>
+  <figure class="trend"><svg aria-hidden="true"></svg><figcaption data-m="chartLabel">Agents at once over the hour. Tap a total to chart it.</figcaption></figure>
   <div class="progress" aria-hidden="true"><i></i></div>
-  <div class="cell"><b data-m="agents">0</b><span>Agents</span></div>
-  <div class="cell"><b data-m="commits">0</b><span>Commits</span></div>
-  <div class="cell"><b data-m="time">0.0</b><span data-m="timeLabel">Agent hrs</span></div>
-  <div class="cell"><b data-m="tokens">0</b><span data-m="tokLabel">Tokens</span></div>
-  <div class="cell"><b><span class="approx" aria-hidden="true">≈</span><span class="vh">about </span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span><svg class="spark" id="spark" viewBox="0 0 172 34" aria-hidden="true"></svg></div>
+  <div role="group" aria-label="Choose a total to chart">
+  <button class="cell" type="button" data-c="agents" aria-pressed="false"><b data-m="agents">0</b><span>Agents</span></button>
+  <button class="cell" type="button" data-c="commits" aria-pressed="false"><b data-m="commits">0</b><span>Commits</span></button>
+  <button class="cell" type="button" data-c="time" aria-pressed="true"><b data-m="time">0.0</b><span data-m="timeLabel">At once</span></button>
+  <button class="cell" type="button" data-c="tokens" aria-pressed="false"><b data-m="tokens">0</b><span data-m="tokLabel">Tokens</span></button>
+  <button class="cell" type="button" data-c="money" aria-pressed="false"><b><span class="approx" aria-hidden="true">≈</span><span class="vh">about </span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span></button>
+  </div>
+  <button class="tour" type="button" aria-pressed="false" aria-label="Tour: scroll slowly between prompts">Tour</button>
   <button class="gear" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false">Settings</button>
 </aside>
 
@@ -109,7 +115,7 @@
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" aria-hidden="true">
   <h2><span id="sheet-title">Settings</span><button class="close" type="button">Done</button></h2>
   <div class="opt"><span>Show</span>
-    <div class="seg" data-k="view"><button type="button" data-v="all">Everything</button><button type="button" data-v="prompts">My prompts only</button></div><small></small></div>
+    <div class="seg" data-k="view"><button type="button" data-v="all">Chat</button><button type="button" data-v="actions">Actions</button><button type="button" data-v="prompts">My prompts</button></div><small></small></div>
   <div class="opt"><span>Credit</span>
     <div class="seg" data-k="credit"><button type="button" data-v="counter">Usage page</button><button type="button" data-v="meters">Session meters</button></div><small></small></div>
   <div class="opt"><span>Agent time</span>
@@ -123,6 +129,6 @@
 <div class="replaying-note" aria-live="polite">Replaying. Touch to stop.</div>
 
 <script src="one-hour/data.js?v=3"></script>
-<script src="one-hour/sprint.js?v=3"></script>
+<script src="one-hour/sprint.js?v=5"></script>
 </body>
 </html>
