@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tim</title>
 <meta name="description" content="Tim's personal website">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <main>
@@ -80,7 +80,7 @@ function hereButton(svg) {
   }));
   const wrap = document.createElement("span"), b = document.createElement("button");
   wrap.className = "here-wrap";
-  wrap.innerHTML = `<svg class="robot" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>` +
+  wrap.innerHTML = `<svg class="robot" width="36" height="36" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>` +
     `<span class="bubble" role="status"></span>`;
   b.type = "button"; b.className = "act here"; b.innerHTML = svg;
   b.addEventListener("click", () => {
