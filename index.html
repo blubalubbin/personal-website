@@ -16,10 +16,14 @@
   </header>
   <nav class="actions" id="actions" aria-label="Quick links"></nav>
   <ul class="group" id="details" hidden></ul>
-  <ul class="group"><li><a class="row" href="projects.html">Projects</a></li><li><a class="row" href="blog.html">Blog</a></li><li><a class="row" href="websites.html">Websites I Like</a></li><li><a class="row" href="bookmarks.html">Bookmarks</a></li></ul>
   <ul class="group"><li><a class="row" href="tim.vcf" download>Add to Contacts</a></li></ul>
+  <h2>Website links</h2>
+  <ul class="group"><li><a class="row" href="projects.html">Projects</a></li><li><a class="row" href="blog.html">Blog</a></li><li><a class="row" href="websites.html">Websites I Like</a></li><li><a class="row" href="bookmarks.html">Bookmarks</a></li></ul>
+  <h2>Blog</h2>
+  <div class="tiles" id="posts"></div>
 </main>
 <script src="me.js"></script>
+<script src="posts.js"></script>
 <script>
 const me = window.ME, $ = id => document.getElementById(id);
 $("name").textContent = document.title = me.name;
@@ -45,13 +49,70 @@ const fields = [
 ];
 // Four buttons fit on one row; more split into two even rows.
 $("actions").style.gridTemplateColumns = `repeat(${fields.length <= 4 ? fields.length : Math.ceil(fields.length / 2)},1fr)`;
-for (const [icon, label, rowLabel, value, href, text] of fields) {
+for (const [icon, label, rowLabel, value, href] of fields) {
+  const svg = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg>${label}`;
+  if (icon === "web") { $("actions").append(hereButton(svg)); continue; }
   const a = document.createElement(value ? "a" : "span");
   a.className = value ? "act" : "act off";
   if (value) a.href = href;
-  a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${icons[icon]}</svg>${label}`;
+  a.innerHTML = svg;
   $("actions").append(a);
-  if (value) addRow(rowLabel, text, href);
+}
+// The website button points at this page, so instead of reloading it a pixel robot pops up.
+function hereButton(svg) {
+  const robot = [
+    ".....rr.....",
+    ".....gg.....",
+    "..gggggggg..",
+    "..gwwwwwwg..",
+    "..gwkwwkwg..",
+    "..gwwwwwwg..",
+    "..gwwkkwwg..",
+    "..gggggggg..",
+    "...bbbbbb...",
+    ".gbbbbbbbbg.",
+    ".g.bbbbbb.g.",
+    "...bbbbbb..."
+  ], fill = { r: "#ff5a5f", g: "#8e8e93", w: "#e5e5ea", k: "#1c1c1e", b: "#0a84ff" };
+  let px = "";
+  robot.forEach((row, y) => [...row].forEach((c, x) => {
+    if (fill[c]) px += `<rect x="${x}" y="${y}" width="1" height="1" fill="${fill[c]}"/>`;
+  }));
+  const wrap = document.createElement("span"), b = document.createElement("button");
+  wrap.className = "here-wrap";
+  wrap.innerHTML = `<svg class="robot" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${px}</svg>` +
+    `<span class="bubble" role="status"></span>`;
+  b.type = "button"; b.className = "act here"; b.innerHTML = svg;
+  b.addEventListener("click", () => {
+    wrap.classList.remove("peek"); void wrap.offsetWidth; wrap.classList.add("peek");
+    wrap.querySelector(".bubble").textContent = "You're already here!";
+  });
+  wrap.addEventListener("animationend", e => {
+    if (e.animationName !== "peek") return;
+    wrap.classList.remove("peek");
+    wrap.querySelector(".bubble").textContent = "";
+  });
+  wrap.append(b);
+  return wrap;
+}
+// Blog tiles: real posts from posts.js, then placeholder tiles until there are four.
+const placeholders = [
+  { title: "Things I learned building a bookmarks mindmap", summary: "Notes on laying out a tree of links that stays readable." },
+  { title: "Small websites I keep going back to", summary: "A few personal sites that do one thing and do it well." },
+  { title: "Pixel art for people who can't draw", summary: "Twelve squares by twelve squares is enough for a robot." }
+];
+const tiles = [...(window.POSTS || []).slice(0, 4)];
+for (const p of placeholders) if (tiles.length < 4) tiles.push(p);
+for (const p of tiles) {
+  const t = document.createElement(p.file ? "a" : "article");
+  t.className = "tile"; if (p.file) t.href = p.file;
+  t.innerHTML = `<div class="thumb" aria-hidden="true"></div><time></time><strong></strong><p></p>`;
+  const time = t.querySelector("time");
+  if (p.date) { time.dateTime = p.date; time.textContent = new Date(p.date + "T12:00").toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); }
+  else time.textContent = "Coming soon";
+  t.querySelector("strong").textContent = p.title;
+  t.querySelector("p").textContent = p.summary || "";
+  $("posts").append(t);
 }
 if (me.note) addRow("notes", me.note);
 function addRow(label, text, href) {

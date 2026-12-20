@@ -6,7 +6,7 @@ main{max-width:480px;margin:0 auto;padding:40px 16px 64px}
 a{color:var(--link);text-decoration:none}
 a:focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:10px}
 h1{font-size:28px;font-weight:600;line-height:1.2;margin:12px 0 2px}
-.head{text-align:center;margin-bottom:22px}
+.head{text-align:center;margin-bottom:44px}
 .avatar{width:104px;height:104px;margin:0 auto;border-radius:50%;background:linear-gradient(var(--av1),var(--av2));color:#fff;font-size:46px;font-weight:500;display:grid;place-items:center;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .sub{color:var(--soft);margin:0}
@@ -42,3 +42,26 @@ h2{font-size:15px;font-weight:600;color:var(--soft);margin:26px 16px 7px}
 .post article{background:var(--card);border-radius:10px;padding:4px 18px 10px;margin-top:16px;line-height:1.5}
 .post article h2{color:var(--ink);font-size:20px;margin:22px 0 6px}
 .post code{font-size:15px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:1px 5px;border-radius:5px}
+/* Website button: you're already here, so a robot pops up instead */
+.here-wrap{position:relative;display:grid}
+.act.here{position:relative;z-index:1;font:inherit;font-size:12px;border:0;cursor:pointer;width:100%;transition:background .2s,color .2s}
+.here-wrap.peek .act.here{background:var(--link);color:#fff}
+.robot{position:absolute;z-index:0;left:50%;top:6px;width:36px;height:36px;margin-left:-18px;pointer-events:none}
+.here-wrap.peek .robot{animation:peek 1.6s ease-in-out}
+@keyframes peek{0%{transform:translateY(0)}25%{transform:translateY(-36px)}32%{transform:translateY(-32px)}39%{transform:translateY(-36px)}46%{transform:translateY(-33px)}75%{transform:translateY(-36px)}100%{transform:translateY(0)}}
+.bubble{position:absolute;z-index:2;bottom:calc(100% + 10px);right:calc(50% + 22px);white-space:nowrap;background:var(--card);color:var(--ink);font-size:12px;padding:5px 9px;border-radius:10px;box-shadow:0 2px 8px rgb(0 0 0/.15);opacity:0;pointer-events:none}
+.bubble:empty{display:none}
+.here-wrap.peek .bubble{animation:bubble 1.6s ease-in-out}
+@keyframes bubble{0%,20%{opacity:0;transform:translateY(4px)}30%,70%{opacity:1;transform:none}85%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.here-wrap.peek .robot{animation:none;transform:translateY(-36px)}.here-wrap.peek .bubble{animation:none;opacity:1}}
+/* Blog tiles */
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.tile{background:var(--card);border-radius:10px;overflow:hidden;color:var(--ink);display:flex;flex-direction:column;padding-bottom:12px}
+.tile .thumb{height:72px;margin-bottom:10px;background:linear-gradient(135deg,#5e5ce6,#0a84ff)}
+.tile:nth-child(4n+2) .thumb{background:linear-gradient(135deg,#ff9f0a,#ff375f)}
+.tile:nth-child(4n+3) .thumb{background:linear-gradient(135deg,#30d158,#64d2ff)}
+.tile:nth-child(4n+4) .thumb{background:linear-gradient(135deg,#bf5af2,#ff375f)}
+.tile time{font-size:12px;color:var(--soft);padding:0 12px}
+.tile strong{font-weight:600;font-size:15px;line-height:1.25;padding:2px 12px 4px}
+.tile p{margin:0;font-size:13px;color:var(--soft);padding:0 12px}
+a.tile:hover{background:color-mix(in srgb,var(--ink) 5%,var(--card))}
