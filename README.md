@@ -1,5 +1,7 @@
 # Personal website
 
+Live at **https://blubalubbin.github.io/personal-website/**
+
 Plain HTML, CSS and JavaScript. There is nothing to install or build: open `index.html` in a browser.
 
 | File | What it is |
