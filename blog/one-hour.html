@@ -6,7 +6,7 @@
 <title>One hour, 331 agents</title>
 <meta name="description" content="What I typed, and what happened, while using up Claude credit before it reset: every prompt, what it set off, and a running tally of agents, commits, agent hours, tokens and credit.">
 <link rel="stylesheet" href="../style.css?v=2">
-<link rel="stylesheet" href="one-hour/sprint.css?v=2">
+<link rel="stylesheet" href="one-hour/sprint.css?v=3">
 </head>
 <body class="sprint">
 <main class="page post">
@@ -18,16 +18,17 @@
     <li><b>Agent:</b> an AI worker that Claude starts to do one job, like building a game or reviewing it.</li>
     <li><b>Commit:</b> a saved version of a project's code, so each round of changes can be compared.</li>
     <li><b>Credit:</b> free Claude usage that week, which reset at 9 pm.</li>
+    <li><b>Agent hours:</b> time the agents spent working, added up. 8.6 hours in one hour means about nine were working at once, on average.</li>
   </ul>
 
-  <div class="bar" aria-label="Running totals at this point in the hour">
+  <div class="bar" role="region" aria-label="Running totals at this point in the hour">
     <div class="bar-top"><time data-m="clock">8:05 pm</time><button class="gear" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false">Settings</button></div>
     <div class="cells">
       <div class="cell"><b data-m="agents">0</b><span>Agents</span></div>
       <div class="cell"><b data-m="commits">0</b><span>Commits</span></div>
       <div class="cell"><b data-m="time">0.0</b><span data-m="timeLabel">Agent hrs</span></div>
       <div class="cell"><b data-m="tokens">0</b><span data-m="tokLabel">Tokens</span></div>
-      <div class="cell"><b><span class="approx" aria-label="about">≈</span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span></div>
+      <div class="cell"><b><span class="approx" aria-hidden="true">≈</span><span class="vh">about </span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span></div>
     </div>
     <div class="progress" aria-hidden="true"><i></i></div>
   </div>
@@ -44,32 +45,34 @@
   <section class="box">
     <h2>How the teams worked</h2>
     <div class="flow"><span>Product owner ranks changes</span><i>→</i><span>Developers build</span><i>→</i><span>Critics check</span><i>→</i><span>Publish and commit</span></div>
-    <p class="fine" style="margin:0">Each idea went round that loop five or more times. At the end, two user personas tried each one and the product owner turned what they found into a backlog.</p>
+    <div class="flow"><span>1 chat with me</span><i>→</i><span>13 threads</span><i>→</i><span>318 helpers</span></div>
+    <p class="fine" style="margin:0">Each of the 11 workstreams went round the loop five or more times. At the end, two user personas tried each one and the product owner turned what they found into a backlog.</p>
   </section>
 
   <section class="box">
     <h2>What got built</h2>
     <ul>
-      <li><b>markdown.md:</b> a text adventure where a seed decides your character, with a graph of where runs split.</li>
-      <li><b>Easy Does It:</b> a gear-shifting driving game about clutch control, hills and braking.</li>
-      <li><b>Lookalike Lineup:</b> a Guess Who style board of generated look-alike faces you can print.</li>
-      <li><b>Emotion field:</b> 94 feelings on two axes, disgust to desire and calm to alert, which you can combine.</li>
-      <li><b>Disgusting Measures:</b> a gallery of 16 crude and artistic reports in a business-dashboard style.</li>
-      <li><b>Meta debug menu:</b> a big button under 12 layers of debug menus that loop back to the button.</li>
-      <li><b>Widget storyboards:</b> 9 iPhone widget ideas, two of them built as Seed Spiral and Hourglass.</li>
-      <li><b>Portrait studio:</b> a painterly face builder with a voice tab.</li>
-      <li><b>Repo idea storyboards:</b> 23 project ideas, ranked, with build briefs.</li>
-      <li><b>Agent office:</b> a phone dashboard of every agent, grouped into departments.</li>
-      <li><b>Master repo:</b> an index of my repos, each with what to do now and next.</li>
-      <li><b>Prompting skills:</b> 12 reusable instructions for Claude, including the team pattern above.</li>
-      <li><b>A research report</b> on what other people use Claude Duet for.</li>
+      <li><b>markdown.md:</b> a text adventure where a seed decides your character, with a graph of where runs split. <small>21 helpers, $20</small></li>
+      <li><b>Easy Does It:</b> a gear-shifting driving game about clutch control, hills and braking. <small>19 helpers, $17</small></li>
+      <li><b>Lookalike Lineup:</b> a Guess Who style board of generated look-alike faces you can print. <small>21 helpers, $20</small></li>
+      <li><b>Emotion field:</b> 94 feelings on two axes, disgust to desire and calm to alert, which you can combine. <small>22 helpers, $21</small></li>
+      <li><b>Disgusting Measures:</b> a gallery of 16 crude and artistic reports in a business-dashboard style. <small>71 helpers, $58</small></li>
+      <li><b>Meta debug menu:</b> a big button under 12 layers of debug menus that loop back to the button. <small>22 helpers, $20</small></li>
+      <li><b>Widget storyboards:</b> 7 iPhone widget storyboards, two of them built as Seed Spiral and Hourglass. <small>25 helpers, $32</small></li>
+      <li><b>Portrait studio:</b> a painterly face builder with a voice tab. <small>21 helpers, $16</small></li>
+      <li><b>Repo idea storyboards:</b> 23 project ideas, ranked, with build briefs. <small>36 helpers, $33</small></li>
+      <li><b>Agent office:</b> a phone dashboard of every agent, grouped into departments. <small>9 helpers, $14</small></li>
+      <li><b>Master repo:</b> an index of my repos, each with what to do now and next. <small>17 helpers, $15</small></li>
+      <li><b>Prompting skills:</b> 12 reusable instructions for Claude, including the team pattern above. <small>26 helpers, $18</small></li>
+      <li><b>A research report</b> on what other people use Claude Duet for. <small>8 helpers, $8</small></li>
     </ul>
+    <p class="fine" style="margin:10px 0 0">Dollar figures are each thread's own usage meter, which runs higher than my usage page did.</p>
   </section>
 
   <section class="box">
     <h2>What didn't go perfectly</h2>
     <ul>
-      <li>Claude called things ready before any product owner had looked at them. I had to ask for that review loop.</li>
+      <li>Claude called things ready before most of them had a product owner review. I had to ask for that loop.</li>
       <li>Nothing has been tried on a real iPhone yet.</li>
       <li>Claude's task list hit an hourly limit, so some task cards lagged behind the work.</li>
       <li>Reddit blocked the research, so that report leans on blogs and Hacker News.</li>
@@ -83,22 +86,22 @@
       <li><strong>Agents:</strong> the 13 task threads Claude started, plus the 318 helpers those threads started directly (product owners, developers, critics and user personas), counted from each thread's run records. It leaves out the Claude I was chatting with, and any helper started by another helper. The tally spreads each helper across the stretch of work that started it, so it climbs smoothly. They were never all running at once.</li>
       <li><strong>Commits:</strong> all 112 commits in the 11 repos, with timestamps from GitHub. Each behind-the-scenes card lists its commits.</li>
       <li><strong>Agent hours:</strong> time spent waiting on the model's answers, from the run records, added up across every thread and helper running side by side. It leaves out time spent running tools and tests, and the chat I was in.</li>
-      <li><strong>Tokens:</strong> each thread's own usage record: 633 million in all, 610 million of them the same context read again on each step and 3.4 million written. Each thread's total is spread over time in step with what it spent.</li>
+      <li><strong>Tokens:</strong> each thread's own usage record: 633 million in all. 610 million of those are the same context read again on each step, about 20 million are new input and 3.4 million are output the model wrote. Each thread's total is spread over time in step with what it spent.</li>
       <li><strong>Credit:</strong> I had $400 of free credit that week. My usage page showed $47 at 8:09 pm, read off the page, and about $270 just before it reset at 9 pm, from memory, so roughly $223 for the hour. The curve between follows how hard the agents were working. The threads' own usage meters add up to about $293, not counting my chat, which is more than the counter moved, so the $270 I remember may be low. Settings switches between the two.</li>
       <li><strong>Messages:</strong> mine are as I typed them. Claude's replies are shortened.</li>
     </ul>
   </details>
-  <p class="fine">This is my own account of one evening. The repos are private for now.</p>
+  <p class="fine">This is my own account of one evening. The repos are private for now, so the commit links only open for me.</p>
 </main>
 
-<aside class="rail" aria-label="Running totals at this point in the hour">
+<aside class="rail" role="region" aria-label="Running totals at this point in the hour">
   <time data-m="clock">8:05 pm</time>
   <div class="progress" aria-hidden="true"><i></i></div>
   <div class="cell"><b data-m="agents">0</b><span>Agents</span></div>
   <div class="cell"><b data-m="commits">0</b><span>Commits</span></div>
   <div class="cell"><b data-m="time">0.0</b><span data-m="timeLabel">Agent hrs</span></div>
   <div class="cell"><b data-m="tokens">0</b><span data-m="tokLabel">Tokens</span></div>
-  <div class="cell"><b><span class="approx" aria-label="about">≈</span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span><svg class="spark" id="spark" viewBox="0 0 172 34" aria-hidden="true"></svg></div>
+  <div class="cell"><b><span class="approx" aria-hidden="true">≈</span><span class="vh">about </span><span data-m="money">$0</span></b><span data-m="moneyLabel">Credit</span><svg class="spark" id="spark" viewBox="0 0 172 34" aria-hidden="true"></svg></div>
   <button class="gear" type="button" aria-haspopup="dialog" aria-controls="sheet" aria-expanded="false">Settings</button>
 </aside>
 
@@ -110,16 +113,16 @@
   <div class="opt"><span>Credit</span>
     <div class="seg" data-k="credit"><button type="button" data-v="counter">Usage page</button><button type="button" data-v="meters">Session meters</button></div><small></small></div>
   <div class="opt"><span>Agent time</span>
-    <div class="seg" data-k="time"><button type="button" data-v="hours">Hours</button><button type="button" data-v="speed">In parallel</button></div><small></small></div>
+    <div class="seg" data-k="time"><button type="button" data-v="hours">Hours</button><button type="button" data-v="speed">At once</button></div><small></small></div>
   <div class="opt"><span>Tokens</span>
-    <div class="seg" data-k="tokens"><button type="button" data-v="all">Read and written</button><button type="button" data-v="out">Written only</button></div><small></small></div>
+    <div class="seg" data-k="tokens"><button type="button" data-v="all">Read and written</button><button type="button" data-v="out">Output only</button></div><small></small></div>
   <div class="opt"><span>Clock</span>
     <div class="seg" data-k="tz"><button type="button" data-v="local">Auckland</button><button type="button" data-v="utc">UTC</button></div><small></small></div>
   <div class="opt"><button class="replay" id="replay" type="button">Replay the hour in 60 seconds</button><small>Scrolls the whole page for you while the totals tick. Touch anywhere to stop.</small></div>
 </div>
 <div class="replaying-note" aria-live="polite">Replaying. Touch to stop.</div>
 
-<script src="one-hour/data.js?v=2"></script>
-<script src="one-hour/sprint.js?v=2"></script>
+<script src="one-hour/data.js?v=3"></script>
+<script src="one-hour/sprint.js?v=3"></script>
 </body>
 </html>

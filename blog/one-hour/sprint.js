@@ -56,13 +56,20 @@
         det.append(el("summary", "", cs.length + " commit" + (cs.length === 1 ? "" : "s")));
         det.append(el("p", "", "These repos are private for now, so the links only open for me."));
         const ul = el("ul");
-        for (const c of cs) {
+        cs.forEach((c, i) => {
           const row = el("li"), a2 = el("a", "", c.sha);
+          if (i >= 8) row.hidden = true;
           a2.href = GH + c.repo + "/commit/" + c.full; a2.rel = "noopener";
           row.append(a2, el("span", "", c.s), el("small", "", c.repo + " · " + clock(c.t)));
           ul.append(row);
-        }
+        });
         det.append(ul);
+        if (cs.length > 8) {
+          const rest = el("button", "rest", "Show " + (cs.length - 8) + " more");
+          rest.type = "button";
+          rest.onclick = () => { ul.querySelectorAll("li[hidden]").forEach(r => (r.hidden = false)); rest.remove(); };
+          det.append(rest);
+        }
         det.addEventListener("toggle", () => remeasure());
         li.append(det);
       }
@@ -114,9 +121,10 @@
   [[Math.round(F.agents), "agents: " + M.totals.threads + " threads and the " + M.totals.subagents + " helpers they started"],
    [F.commits, "git commits"],
    [F.hours.toFixed(1), "agent hours in one hour of clock time"],
-   [big(M.totals.tokens), "tokens, " + big(M.totals.output_tokens) + " of them written"],
+   [big(M.totals.tokens), "tokens, " + big(M.totals.output_tokens) + " of them output"],
    ["≈" + money(C.end - C.start), "credit used, of the $400 I could have"],
-   [M.totals.artifacts + " · " + M.totals.pushes, "pages published · private repos"]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", l)); tot.append(d); });
+   [M.totals.artifacts, "pages and widgets published"],
+   [M.totals.pushes, "private repos on GitHub"]].forEach(([n, l]) => { const d = el("div"); d.append(el("b", "", String(n)), el("span", "", l)); tot.append(d); });
 
   // ---- Sparkline (desktop rail) ----
   const spark = $("#spark");
@@ -134,7 +142,7 @@
 
   // ---- Scroll position → moment in the hour ----
   let tops = [];
-  const measure = () => { tops = anchors.filter(a => a.offsetParent).map(a => [a.getBoundingClientRect().top + scrollY + a.offsetHeight / 2, +a.dataset.t]); };
+  const measure = () => { tops = anchors.filter(a => a.offsetParent).map(a => { const r = (a._range ? $(".head", a) : a).getBoundingClientRect(); return [r.top + scrollY + (a._range ? 0 : r.height / 2), +a.dataset.t]; }); };
   const atBottom = () => scrollY > 0 && scrollY >= document.documentElement.scrollHeight - innerHeight - 2;
   const timeAt = y => {
     if (!tops.length || y <= tops[0][0]) return 0;
@@ -161,7 +169,7 @@
     const t = atBottom() ? END : Math.max(0, Math.min(END, timeAt(scrollY + innerHeight * 0.4)));
     const v = measures(t);
     const vals = { agents: String(Math.floor(v.agents)), commits: String(v.commits), time: fmtTime(v), tokens: big(v.tokens), money: money(v.money), clock: clock(t),
-      timeLabel: opt.time === "hours" ? "Agent hrs" : "In parallel", tokLabel: opt.tokens === "all" ? "Tokens" : "Written", moneyLabel: opt.credit === "counter" ? "Credit" : "Metered" };
+      timeLabel: opt.time === "hours" ? "Agent hrs" : "At once", tokLabel: opt.tokens === "all" ? "Tokens" : "Output", moneyLabel: opt.credit === "counter" ? "Credit" : "Metered" };
     const key = JSON.stringify(vals);
     if (key !== lastKey) { lastKey = key; for (const o of outs) o.textContent = vals[o.dataset.m]; }
     const k = t / END;
@@ -205,8 +213,8 @@
   const helps = {
     view: { all: "Everything that happened between my messages.", prompts: "Only what I typed: 22 messages, most of them a sentence or two." },
     credit: { counter: "From my usage page: $47 at 8:09 pm, read off the page, and about $270 just before the 9 pm reset, from memory. The curve between follows how hard the agents were working.", meters: "What each thread's own usage meter added up to, about $293, not counting the chat I was in. That is more than the counter moved, so the $270 I remember may be low." },
-    time: { hours: "Time spent waiting on the model's answers, added up across every thread and helper.", speed: "Agent hours divided by the clock time so far: how many model calls were running at once, on average." },
-    tokens: { all: "Every token the model read or wrote. Most are the same context read again on each step, which is cheap.", out: "Only the tokens the model wrote: code, pages, reviews and replies." },
+    time: { hours: "Time spent waiting on the model's answers, added up across every thread and helper.", speed: "Agent hours divided by the clock time so far: how many agents were working at once, on average." },
+    tokens: { all: "Every token the model read or wrote. Most are the same context read again on each step, which is cheap.", out: "Only the output the model wrote: code, pages, reviews and replies." },
     tz: { local: "My time, in Auckland.", utc: "The same moments in UTC." }
   };
   document.querySelectorAll(".seg").forEach(seg => {
@@ -228,7 +236,8 @@
   if (reduce) rb.parentElement.hidden = true;
   rb.onclick = () => {
     closeSheet(); measure();
-    const off = innerHeight * 0.4, startT = Math.min(timeAt(scrollY + off), END - 60), t0 = performance.now();
+    const off = innerHeight * 0.4, t0 = performance.now();
+    let startT = timeAt(scrollY + off); if (startT > END * 0.85) startT = 0;
     document.body.classList.add("replaying");
     const step = now => {
       const k = Math.min(1, (now - t0) / 60000), t = startT + (END - startT) * k;

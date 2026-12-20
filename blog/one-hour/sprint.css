@@ -1,6 +1,6 @@
 /* "One hour" post: a chat replay with running totals. Warm neutral chat look, scoped to body.sprint. */
-.sprint{--bg:#f4f2ec;--card:#fff;--ink:#1f1e1c;--soft:#6b6964;--line:#e3e0d7;--link:#b4532f;--me:#e8e5dc;--dot:#c8643e;--chip:#f1ebe3}
-@media(prefers-color-scheme:dark){.sprint{--bg:#22211f;--card:#2e2d2a;--ink:#f1efe8;--soft:#a8a59c;--line:#3d3b37;--link:#e2906c;--me:#3b3a36;--dot:#d97757;--chip:#3a332e}}
+.sprint{--bg:#f4f2ec;--card:#fff;--ink:#1f1e1c;--soft:#6b6964;--line:#e3e0d7;--link:#a94c2a;--me:#e8e5dc;--dot:#c8643e;--chip:#f1ebe3}
+@media(prefers-color-scheme:dark){.sprint .mark{color:#1f1e1c;background:var(--dot)}.sprint{--bg:#22211f;--card:#2e2d2a;--ink:#f1efe8;--soft:#a8a59c;--line:#3d3b37;--link:#e2906c;--me:#3b3a36;--dot:#d97757;--chip:#3a332e}}
 .sprint .back{margin:0 0 6px;min-height:44px;display:inline-flex;align-items:center}
 .sprint h1{letter-spacing:-.01em}
 .sprint .lead{margin:12px 0 10px;line-height:1.45}
@@ -9,18 +9,18 @@
 
 /* Chat header (an homage to a chat app, with its own wordmark) */
 .chathead{display:flex;align-items:center;gap:10px;margin:8px 0 2px;padding:10px 2px;border-top:1px solid var(--line)}
-.mark{width:30px;height:30px;border-radius:9px;background:var(--dot);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-.02em;flex:none}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--link);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-.02em;flex:none}
 .chathead b{display:block;font-size:15px}.chathead span{font-size:12.5px;color:var(--soft)}
 
 /* Sticky totals bar (phone first) */
 .bar{position:sticky;top:0;z-index:5;margin:0 -16px 6px;padding:6px 12px 0;background:var(--bg);background:color-mix(in srgb,var(--bg) 85%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
-.bar-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--soft);padding:0 2px}
+.bar-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--soft);padding:0 2px;height:30px}
 .bar-top time{font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
-.gear{font:inherit;font-size:13px;border:0;background:none;color:var(--link);padding:0 6px;margin-right:-6px;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
+.gear{font:inherit;font-size:13px;border:0;background:none;color:var(--link);padding:0 6px;margin:-7px -6px -7px 0;cursor:pointer;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 .cells{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding-bottom:7px}
 .cell{text-align:center;min-width:0}
 .cell b{display:block;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
-.cell>span{display:block;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.cell>span{display:block;font-size:10.5px;letter-spacing:.03em;text-transform:uppercase;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cell .approx{color:var(--soft);font-weight:400;font-size:15px;margin-right:1px}
 @media(max-width:359px){.cell>span{font-size:9px;letter-spacing:0}.cell b{font-size:16px}}
 .progress{height:2px;background:var(--line);margin:0 -12px;overflow:hidden}
@@ -42,7 +42,7 @@
 .turn .note{font-size:13px;color:var(--soft);margin:6px 4px 0;text-align:right;max-width:94%}
 
 /* Thread cards between messages */
-.act{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px 6px;margin:16px 0 18px;font-size:15px;line-height:1.42;color:var(--ink)}
+.act{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px 6px;margin:16px 0 18px;font-size:15px;line-height:1.42;color:var(--ink)}
 .act .head{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--soft);margin-bottom:5px}
 .act .head i{width:7px;height:7px;border-radius:50%;background:var(--dot);flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 4px}
@@ -90,7 +90,13 @@
 .replay{font:inherit;font-size:15px;font-weight:600;width:100%;border:0;border-radius:12px;background:var(--ink);color:var(--bg);padding:12px;cursor:pointer;min-height:44px}
 .scrim{position:fixed;inset:0;z-index:9;background:rgb(0 0 0/.3);opacity:0;pointer-events:none;transition:opacity .2s}
 .scrim.open{opacity:1;pointer-events:auto}
-.locked{overflow:hidden}
+.locked,.locked body{overflow:hidden}
+.scrim{touch-action:none}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.box li small{color:var(--soft);font-size:13px;white-space:nowrap}
+.commits .rest{font:inherit;font-size:14px;border:0;background:none;color:var(--link);min-height:44px;padding:0;cursor:pointer}
+.commits[open] summary{position:sticky;top:96px;background:var(--card);z-index:1}
+@media(min-width:1000px){.commits[open] summary{top:0}}
 .replaying-note{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:8;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 14px;border-radius:16px;display:none}
 .replaying .replaying-note{display:block}
 .sprint :focus-visible{outline:3px solid var(--link);outline-offset:2px;border-radius:8px}
