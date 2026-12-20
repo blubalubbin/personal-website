@@ -67,7 +67,7 @@ a.n.n.on{background:var(--link);color:var(--card)}
 <div id="work"><main id="stage"><div id="map"><svg aria-hidden="true" id="lines"></svg><div id="nodes"></div></div>
 <p id="none" hidden>No bookmarks match that search.</p>
 <nav aria-label="Map controls"><button id="close">Close folders</button><button id="fit">Fit</button><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button></nav></main>
-<aside id="pane" aria-label="Website preview" hidden><div id="bar"><div><strong id="pt"></strong><small id="pu"></small><small id="loc"></small></div><a id="go" target="_blank" rel="noopener noreferrer">Open in new tab</a><button id="shut">Close</button></div>
+<aside id="pane" aria-label="Website preview" hidden><div id="bar"><div><strong id="pt"></strong><small id="pu"></small><small id="loc"></small></div><a id="go" target="_blank" rel="noopener noreferrer">Open in new tab</a><button id="copy" type="button" aria-live="polite">Copy link</button><button id="shut">Close</button></div>
 <div id="view"></div><p id="tip">Blank, or an error? Many sites refuse to be previewed. Open those in a new tab.</p></aside></div>
 <script src="bookmarks.js"></script>
 <script src="sites.js"></script>
@@ -165,7 +165,7 @@ for(const b of document.querySelectorAll('#views button'))b.onclick=()=>{const h
 for(const s of['yes','no'])$(s).onclick=()=>{only=only===s?'':s;for(const t of['yes','no'])$(t).setAttribute('aria-pressed',only===t);search()};
 try{if(rule&&localStorage.getItem(VKEY)==='shared')view='shared'}catch{}
 setView(view);
-$('fit').onclick=()=>fit(true);$('shut').onclick=shut;addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target!==$('q'))shut()});
+$('fit').onclick=()=>fit(true);$('shut').onclick=shut;let copyT;$('copy').onclick=async()=>{if(!cur)return;const b=$('copy'),u=cur.u;let ok=true;try{await navigator.clipboard.writeText(u)}catch(_){const t=document.createElement('textarea');t.value=u;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(_){ok=false}t.remove()}b.textContent=ok?'Copied':'Copy failed';clearTimeout(copyT);copyT=setTimeout(()=>b.textContent='Copy link',1500)};addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target!==$('q'))shut()});
 $('in').onclick=()=>{zoom(1.25);glide()};$('out').onclick=()=>{zoom(.8);glide()};
 $('close').onclick=()=>{$('q').value='';folders.forEach(x=>x.open=false);save();search()};
 const pts=new Map();let moved=false,start;
