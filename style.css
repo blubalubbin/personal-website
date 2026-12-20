@@ -31,3 +31,14 @@ h2{font-size:15px;font-weight:600;color:var(--soft);margin:26px 16px 7px}
 .back{display:inline-block;margin:-18px 0 14px;padding:6px 0}
 .page h1{font-size:34px;font-weight:700;margin:0 0 6px}
 .page .sub{margin-bottom:8px}
+.post-row,.proj{color:var(--ink)}
+.post-row strong{font-weight:600;display:block}
+.pt{font-weight:600;font-size:18px;display:inline-block}
+.d{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px;color:var(--soft);margin-top:3px}
+.tag{font-size:12px;padding:1px 8px;border-radius:9px;background:color-mix(in srgb,var(--link) 13%,transparent);color:var(--link)}
+.s{display:block;font-size:15px;margin-top:5px}
+.links{display:flex;gap:18px;margin-top:8px;font-size:15px}
+.links a{padding:4px 0}
+.post article{background:var(--card);border-radius:10px;padding:4px 18px 10px;margin-top:16px;line-height:1.5}
+.post article h2{color:var(--ink);font-size:20px;margin:22px 0 6px}
+.post code{font-size:15px;background:color-mix(in srgb,var(--ink) 7%,transparent);padding:1px 5px;border-radius:5px}

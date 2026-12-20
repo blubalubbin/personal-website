@@ -2,4 +2,11 @@ BEGIN:VCARD
 VERSION:3.0
 N:;Tim;;;
 FN:Tim
+EMAIL;TYPE=INTERNET:avians-cyborgs.0h@icloud.com
+URL:https://blubalubbin.github.io/personal-website/
+X-SOCIALPROFILE;type=instagram:https://instagram.com/tim_robynson
+X-SOCIALPROFILE;type=github:https://github.com/blubalubbin
+X-SOCIALPROFILE;type=youtube:https://www.youtube.com/@blubalub
+X-SOCIALPROFILE;type=applemusic:https://music.apple.com/profile/tim_robynson
+NOTE:Instagram is the best way to reach me.
 END:VCARD
