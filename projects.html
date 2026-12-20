@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projects</title>
+<meta name="description" content="Things I've made, with links to their code">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <a class="back" href="index.html">‹ Tim</a>
+  <h1>Projects</h1>
+  <p class="sub" id="sub">Things I've made. Each one links to its code on GitHub.</p>
+  <ul class="group" id="list" aria-busy="true"><li><div class="row d">Loading…</div></li></ul>
+  <noscript>This list needs JavaScript to show.</noscript>
+</main>
+<script src="me.js"></script>
+<script src="projects.js"></script>
+<script>
+const cfg = Object.assign({ pinned: [], hide: [], notes: {}, fallback: [] }, window.PROJECTS);
+const user = window.ME.githubUser, list = document.getElementById("list");
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const nice = n => n.replace(/[-_]+/g, " ").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/^./, c => c.toUpperCase());
+const ago = d => { const days = (Date.now() - new Date(d)) / 864e5;
+  return days < 1 ? "today" : days < 2 ? "yesterday" : days < 60 ? Math.round(days) + " days ago" : days < 730 ? Math.round(days / 30) + " months ago" : Math.round(days / 365) + " years ago"; };
+
+async function load() {
+  const key = "repos:" + user, saved = sessionStorage.getItem(key);
+  if (saved) return JSON.parse(saved);
+  const r = await fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?per_page=100&sort=pushed`);
+  if (!r.ok) throw new Error(r.status);
+  const repos = await r.json();
+  sessionStorage.setItem(key, JSON.stringify(repos));
+  return repos;
+}
+
+function show(repos, offline) {
+  const rank = n => { const i = cfg.pinned.indexOf(n); return i < 0 ? Infinity : i; };
+  repos = repos.filter(r => !cfg.hide.includes(r.name) && (cfg.showForks || !r.fork))
+    .sort((a, b) => rank(a.name) - rank(b.name));
+  list.replaceChildren();
+  for (const r of repos) {
+    const li = el("li"), row = el("div", "row proj");
+    const h = el("a", "pt", nice(r.name)); h.href = r.html_url;
+    const meta = el("span", "d");
+    for (const t of [r.language, ...(r.topics || [])].filter(Boolean)) meta.append(el("span", "tag", t));
+    if (r.pushed_at) meta.append(el("span", "", "Updated " + ago(r.pushed_at)));
+    row.append(h);
+    if (meta.childNodes.length) row.append(meta);
+    const text = cfg.notes[r.name] || r.description;
+    if (text) row.append(el("span", "s", text));
+    const links = el("span", "links");
+    const code = el("a", "", "Code ›"); code.href = r.html_url; links.append(code);
+    const live = r.homepage || (r.has_pages && `https://${user}.github.io/${r.name}/`);
+    if (live) { const a = el("a", "", "Live ›"); a.href = live; links.append(a); }
+    row.append(links); li.append(row); list.append(li);
+  }
+  list.removeAttribute("aria-busy");
+  if (offline) document.getElementById("sub").textContent = "Things I've made. GitHub couldn't be reached, so this is a short list without descriptions.";
+}
+
+load().then(r => show(r)).catch(() =>
+  show(cfg.fallback.map(name => ({ name, html_url: `https://github.com/${user}/${name}` })), true));
+</script>
+</body>
+</html>
