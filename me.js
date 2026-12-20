@@ -3,7 +3,7 @@
 window.ME = {
   name: "Tim",
   subtitle: "",            // e.g. your role, or a short line about you
-  photo: "",               // e.g. "photo.jpg" - initials are shown if empty
+  photo: "photo.jpg",             // e.g. "photo.jpg" - initials are shown if empty
   email: "avians-cyborgs.0h@icloud.com",
   website: "https://blubalubbin.github.io/personal-website/",
   github: "https://github.com/blubalubbin",
