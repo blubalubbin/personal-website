@@ -12,7 +12,7 @@ $$
 \text{coin multiplier} = A \times B
 $$
 
-so A lvl 2 and B lvl 2 gives you $10 \times 4 = 40$.
+so with lvl 1 in both you get $5 \times 2 = 10$.
 
 ok so here's the question. you already have lvl 1 in both, which one do you level up first?
 
