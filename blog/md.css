@@ -48,3 +48,8 @@
 .shop .ca .pick em{background:var(--link)}
 .shop .cb .pick em{background:#e08600}
 @media(prefers-color-scheme:dark){.shop .cb>b{color:#ff9f0a}}
+.shop-foot{padding:8px 12px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.shop-foot strong,.shop .lv strong{color:var(--ink)}
+.shop .lv strong{font-size:18px;margin-right:2px}
+.shop.honest{border-color:color-mix(in srgb,#30d158 60%,var(--line))}
+.shop.honest .shop-head{background:color-mix(in srgb,#30d158 12%,transparent)}
