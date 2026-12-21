@@ -148,6 +148,131 @@ e.g. A lvl 3 (x10 >> x20) costs 1,000 coins and B lvl 3 (x4 >> x8) costs 300 coi
 
 both are one doubling but B is more than 3x cheaper. so buy B.
 
+## is it even worth buying?
+
+x100 >> x200 is still just a x2, same as x2 >> x4. but buying it costs coins, and saving those coins takes time. so sometimes you're better off not buying it and just earning at your current rate for longer.
+
+say you earn $r$ coins a second, and an upgrade costs $C$ and multiplies your rate by $k$. the upgrade pays for itself after:
+
+$$
+\text{payback time} = \frac{C}{(k - 1)\,r}
+$$
+
+for a x2 that's just $C \div r$, which is the same time it took you to save up for it.
+
+if you're saving for something that costs $G$, compare the two ways of getting there:
+
+$$
+\underbrace{\frac{G}{r}}_{\text{don't buy}} \qquad \text{vs} \qquad \underbrace{\frac{C}{r} + \frac{G}{k\,r}}_{\text{buy first}}
+$$
+
+buying first is faster when:
+
+$$
+C < G\left(1 - \frac{1}{k}\right)
+$$
+
+for a x2 that's $C < \tfrac{1}{2}G$. so **buy a x2 if it costs less than half of what you're saving for.**
+
+e.g. you earn 100/s and want 10,000 coins:
+
+- don't buy: 100s
+- x2 for 3,000: 30s to buy it, then 50s at 200/s = 80s. buy it
+- x2 for 6,000: 60s to buy it, then 50s = 110s. slower, don't bother
+
+<figure class="dg">
+<svg viewBox="0 0 400 210" role="img" aria-label="Coins over time to reach 10,000. No upgrade takes 100 seconds. Buying a x2 for 3,000 drops your coins to zero at 30 seconds then climbs twice as fast, finishing at 80 seconds. Buying one for 6,000 finishes at 110 seconds.">
+<line x1="40" y1="40" x2="380" y2="40" class="axis dash"/><text x="40" y="30" class="soft">goal: 10,000</text>
+<line x1="40" y1="190" x2="380" y2="190" class="axis"/>
+<text x="40" y="206" text-anchor="middle" class="soft">0s</text><text x="190" y="206" text-anchor="middle" class="soft">50s</text><text x="340" y="206" text-anchor="middle" class="soft">100s</text>
+<polyline points="40,190 340,40" class="line-soft"/>
+<polyline points="40,190 130,145 130,190 280,40" class="line-a"/>
+<polyline points="40,190 220,100 220,190 370,40" class="line-b"/>
+<circle cx="280" cy="40" r="4" class="a"/><circle cx="340" cy="40" r="4" class="ink"/><circle cx="370" cy="40" r="4" class="b"/>
+<text x="50" y="66" class="ta">x2 for 3k: done at 80s</text>
+<text x="50" y="84" class="soft">no upgrade: 100s</text>
+<text x="50" y="102" class="tb">x2 for 6k: 110s</text>
+</svg>
+<figcaption>the drops are where you spend your coins. after that you climb twice as fast</figcaption>
+</figure>
+
+this also answers "up until a point". the bigger your goal, the more a x2 is worth buying. the closer you are to what you want, the less it's worth it.
+
+## costs grow faster than boosts
+
+most shops make each level cost way more than the last one, but the boost stays the same. e.g. every level costs x3 more and gives another x2.
+
+| lvl | cost | rate before | payback ($C \div r$) |
+|---|---|---|---|
+| 1 | 300 | 100/s | 3s |
+| 2 | 900 | 200/s | 4.5s |
+| 3 | 2,700 | 400/s | 6.75s |
+| 4 | 8,100 | 800/s | 10.1s |
+| 5 | 24,300 | 1,600/s | 15.2s |
+
+every level takes 1.5x longer to pay back than the one before:
+
+$$
+\frac{\text{cost growth}}{\text{boost}} = \frac{3}{2} = 1.5
+$$
+
+so the upgrade always gets worse eventually. once payback is longer than the time to the next big thing (a new zone, a rebirth), stop buying it.
+
+## gates: rush them
+
+speedrunners in wow talk about level gates. it's the same idea here: a new zone, world or rebirth that multiplies everything by a lot.
+
+e.g. zone 1 earns 10/s. zone 2 unlocks at 1,000 coins and earns 100/s.
+
+- it takes 100s to get to 1,000 and unlock zone 2
+- every extra 100s you grind in zone 1 gets you another 1,000 coins
+- in zone 2 that's only 10s of earning
+
+<figure class="dg">
+<svg viewBox="0 0 400 120" role="img" aria-label="100 seconds of grinding in zone 1 earns the same as 10 seconds in zone 2.">
+<text x="24" y="24">100s grinding zone 1</text>
+<rect x="24" y="32" width="300" height="20" class="a"/><text x="332" y="47" class="soft">1,000</text>
+<text x="24" y="80">10s in zone 2</text>
+<rect x="24" y="88" width="30" height="20" class="b"/><text x="62" y="103" class="soft">1,000</text>
+</svg>
+<figcaption>same coins. 90% of the time spent grinding past the gate is wasted</figcaption>
+</figure>
+
+in general, if the next gate multiplies your rate by $g$, a minute spent before it is only worth $\frac{1}{g}$ of a minute after it. so get to the gate as fast as you can, then grind.
+
+## when to rebirth
+
+rebirths reset your coins but give you a permanent boost. the boost usually grows slower the longer you wait, like $\sqrt{\text{coins}}$. so when should you reset?
+
+what you actually want is the most boost per minute. if $R(t)$ is the boost you'd get for rebirthing after $t$ minutes, you want the biggest:
+
+$$
+\frac{R(t)}{t}
+$$
+
+that happens when:
+
+$$
+R'(t) = \frac{R(t)}{t}
+$$
+
+which looks scary but it's just this: draw a line from the start that *just* touches the curve. where it touches is the best time to rebirth.
+
+<figure class="dg">
+<svg viewBox="0 0 400 200" role="img" aria-label="A curve of rebirth reward over time, slow at first, then fast, then flattening. A straight line from the origin touches the curve at the best time to rebirth.">
+<line x1="40" y1="170" x2="380" y2="170" class="axis"/><line x1="40" y1="170" x2="40" y2="20" class="axis"/>
+<text x="380" y="188" text-anchor="end" class="soft">time in this run</text><text x="46" y="20" class="soft">rebirth boost</text>
+<polyline points="40.0,170.0 48.2,169.2 56.5,166.9 64.8,163.1 73.0,158.0 81.2,151.6 89.5,144.3 97.8,136.3 106.0,127.7 114.2,118.8 122.5,109.8 130.8,100.9 139.0,92.3 147.2,84.1 155.5,76.5 163.8,69.5 172.0,63.2 180.2,57.6 188.5,52.6 196.8,48.4 205.0,44.8 213.2,41.7 221.5,39.2 229.8,37.1 238.0,35.5 246.2,34.2 254.5,33.1 262.8,32.3 271.0,31.7 279.2,31.2 287.5,30.9 295.8,30.6 304.0,30.4 312.2,30.3 320.5,30.2 328.8,30.1 337.0,30.1 345.2,30.1 353.5,30.0 361.8,30.0 370.0,30.0" class="line-a"/>
+<line x1="40" y1="170" x2="212" y2="30" class="line-b"/>
+<circle cx="163.2" cy="69.9" r="5" class="b"/>
+<line x1="163.2" y1="75" x2="163.2" y2="170" class="axis dash"/>
+<text x="172" y="102" class="tb">rebirth here</text>
+</svg>
+<figcaption>blue = how big your rebirth boost would be. the steepest line from the start that still touches it is the best boost per minute</figcaption>
+</figure>
+
+rebirth too early and the boost is tiny. too late and you're sitting on the flat bit where waiting barely adds anything.
+
 ## robux boosts: plus or times?
 
 loads of games sell a **x2 boost** for robux. whether it's worth it depends on one thing the shop basically never tells you: does it **add** to your other multiplier or **multiply** with it?
@@ -195,4 +320,8 @@ right at the start an added boost can actually beat a multiplied one. but late g
 - **first levels are special.** x1 >> x5 is a way bigger ratio than x5 >> x10
 - **small multipliers grow fastest.** "+1" on x2 beats "+10" on x100
 - **divide by cost.** best buy = most doublings per coin
+- **half rule.** only buy a x2 if it costs less than half of what you're saving for
+- **costs outgrow boosts.** every level pays back slower, so stop at some point
+- **rush gates.** time before a big multiplier is worth way less than time after it
+- **rebirth on the tangent.** best boost per minute, not the biggest boost
 - **plus or times?** a multiplied robux x2 always doubles you. an added one fades

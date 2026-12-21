@@ -23,3 +23,10 @@
 .dg .axis{stroke:var(--soft);stroke-width:1.5}
 .dg .arrow-a{stroke:var(--link);stroke-width:3}
 .dg .arrow-b{stroke:#ff9f0a;stroke-width:3}
+.dg .dash{stroke-dasharray:4 4}
+.dg .line-a{fill:none;stroke:var(--link);stroke-width:2.5;stroke-linejoin:round}
+.dg .line-b{fill:none;stroke:#ff9f0a;stroke-width:2.5;stroke-linejoin:round}
+.dg .line-soft{fill:none;stroke:var(--soft);stroke-width:2}
+.dg text.ta{fill:var(--link)}
+.dg text.tb{fill:#c77700}
+@media(prefers-color-scheme:dark){.dg text.tb{fill:#ff9f0a}}
