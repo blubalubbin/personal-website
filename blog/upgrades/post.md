@@ -102,6 +102,32 @@ now you can see the actual difference. A's **first** level is the special one. g
 
 so if you've got nothing yet, buy A first. once you have lvl 1 in both it's a tie.
 
+## what you've got divides what you get
+
+another way to think about it: whatever you've already got from an upgrade **divides** what the next level gives you.
+
+e.g. B lvl 2 says x2 >> x4. but you already have the x2, so you're only actually getting:
+
+$$
+\frac{\text{x4}}{\text{x2 you already have}} = \text{x2}
+$$
+
+the shop shows you the new total, not what you're actually gaining. so just divide by what you've got:
+
+$$
+\text{real gain} = \frac{\text{new}}{\text{what you've got}} = 1 + \frac{\text{increase}}{\text{what you've got}}
+$$
+
+| shop says | you've got | real gain |
+|---|---|---|
+| x1 >> x5 | x1 | x5 |
+| x5 >> x10 | x5 | x2 |
+| x10 >> x20 | x10 | x2 |
+| x2 >> x4 | x2 | x2 |
+| x100 >> x110 | x100 | x1.1 |
+
+that second form is the important bit. the same "+10" gets divided by more and more as you level up, so every + you see in the shop is worth less the more you've already got. that's what makes the next one a trap.
+
 ## the trap: big numbers, small gains
 
 later on it gets sneakier. say you've got A at x100 and B at x2, so x200 total. next levels are:
@@ -336,6 +362,7 @@ right at the start an added boost can actually beat a multiplied one. but late g
 
 - **ratios not differences.** compare new ÷ old, not "+5 vs +2"
 - **count doublings.** every x2 is one step, doesn't matter where it's from
+- **divide by what you've got.** x2 >> x4 is really just x2, because you already had the x2
 - **first levels are special.** x1 >> x5 is a way bigger ratio than x5 >> x10
 - **small multipliers grow fastest.** "+1" on x2 beats "+10" on x100
 - **divide by cost.** best buy = most doublings per coin
