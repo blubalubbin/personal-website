@@ -30,3 +30,21 @@
 .dg text.ta{fill:var(--link)}
 .dg text.tb{fill:#c77700}
 @media(prefers-color-scheme:dark){.dg text.tb{fill:#ff9f0a}}
+/* Shop card */
+.shop{border:1px solid var(--line);border-radius:12px;margin:14px 0;overflow:hidden;font-size:15px}
+.shop-head{display:flex;justify-content:space-between;padding:8px 12px;background:color-mix(in srgb,var(--ink) 5%,transparent);border-bottom:1px solid var(--line)}
+.shop-head span{color:var(--soft);font-variant-numeric:tabular-nums}
+.shop-cols{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px}
+.shop .col>b{display:block;font-size:14px;margin-bottom:6px}
+.shop .ca>b{color:var(--link)}
+.shop .cb>b{color:#c77700}
+.shop .lv{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;padding:6px 8px;border-radius:8px;margin-top:4px;border:2px solid transparent;background:color-mix(in srgb,var(--ink) 4%,transparent)}
+.shop .lv i{font-style:normal;font-size:12px;color:var(--soft);width:100%}
+.shop .lv em{font-style:normal;font-size:12px;font-weight:600;color:#fff;border-radius:8px;padding:1px 7px;margin-left:auto}
+.shop .own{color:var(--soft)}
+.shop .off{opacity:.45}
+.shop .ca .pick{border-color:var(--link);background:color-mix(in srgb,var(--link) 12%,transparent)}
+.shop .cb .pick{border-color:#ff9f0a;background:color-mix(in srgb,#ff9f0a 14%,transparent)}
+.shop .ca .pick em{background:var(--link)}
+.shop .cb .pick em{background:#e08600}
+@media(prefers-color-scheme:dark){.shop .cb>b{color:#ff9f0a}}

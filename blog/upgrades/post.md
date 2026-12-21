@@ -1,10 +1,12 @@
 if you've played any incremental game on roblox you've probably seen a shop like this:
 
-| lvl | upgrade A | upgrade B |
-|---|---|---|
-| 1 | coins ×5 | coins ×2 |
-| 2 | ×5 → ×10 | ×2 → ×4 |
-| 3 | ×10 → ×20 | ×4 → ×8 |
+<div class="shop" role="img" aria-label="Shop. Upgrade A: lvl 1 x5, lvl 2 x5 to x10, lvl 3 x10 to x20. Upgrade B: lvl 1 x2, lvl 2 x2 to x4, lvl 3 x4 to x8.">
+<div class="shop-head"><b>shop</b><span>coins x1</span></div>
+<div class="shop-cols">
+<div class="col ca"><b>upgrade A</b><div class="lv"><i>lvl 1</i>x5</div><div class="lv"><i>lvl 2</i>x5 >> x10</div><div class="lv"><i>lvl 3</i>x10 >> x20</div></div>
+<div class="col cb"><b>upgrade B</b><div class="lv"><i>lvl 1</i>x2</div><div class="lv"><i>lvl 2</i>x2 >> x4</div><div class="lv"><i>lvl 3</i>x4 >> x8</div></div>
+</div>
+</div>
 
 your coin rate is just the two multipliers **multiplied together**:
 
@@ -12,52 +14,56 @@ $$
 \text{coin multiplier} = A \times B
 $$
 
-so with lvl 1 in both you get $5 \times 2 = 10$.
+ok so here's the question. you've already got lvl 1 in both, so you're on $5 \times 2 = 10$. which one do you level up next?
 
-ok so here's the question. you already have lvl 1 in both, which one do you level up first?
+<div class="shop" role="img" aria-label="Shop with lvl 1 of both owned. The options are A lvl 2, x5 to x10, and B lvl 2, x2 to x4.">
+<div class="shop-head"><b>shop</b><span>coins x10</span></div>
+<div class="shop-cols">
+<div class="col ca"><b>upgrade A</b><div class="lv own"><i>lvl 1</i>x5 ✓</div><div class="lv pick"><i>lvl 2</i>x5 >> x10<em>buy?</em></div><div class="lv off"><i>lvl 3</i>x10 >> x20</div></div>
+<div class="col cb"><b>upgrade B</b><div class="lv own"><i>lvl 1</i>x2 ✓</div><div class="lv pick"><i>lvl 2</i>x2 >> x4<em>buy?</em></div><div class="lv off"><i>lvl 3</i>x4 >> x8</div></div>
+</div>
+</div>
 
 A *looks* better right? bigger numbers, and it jumps by 5 when B only jumps by 2. but it actually doesn't matter, both give you the exact same coins.
 
 ## what your brain sees vs what you actually get
 
-your brain adds stuff up. it sees "10 and 4" and kind of pictures two bars stuck end to end. but the game multiplies, and multiplying is an **area**. A is the width, B is the height, and your coins are the squares inside.
+your brain adds stuff up. buy A and you picture 10 and 2 stuck end to end. buy B and it's 5 and 4.
 
 <figure class="dg">
-<svg viewBox="0 0 290 172" role="img" aria-label="Top: a bar of 10 plus a bar of 4, totalling 14. Bottom: a 10 by 4 rectangle of 40 squares.">
-<defs><pattern id="g1" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0V12H0" class="grid"/></pattern></defs>
-<text x="24" y="26">what it looks like: 10 + 4</text>
-<rect x="24" y="36" width="120" height="20" class="a"/><rect x="144" y="36" width="48" height="20" class="b"/>
-<text x="202" y="51" class="soft">= 14</text>
-<text x="24" y="96">what you get: 10 × 4</text>
-<rect x="24" y="108" width="120" height="48" class="area"/><rect x="24" y="108" width="120" height="48" fill="url(#g1)"/>
-<rect x="24" y="104" width="120" height="4" class="a"/><rect x="20" y="108" width="4" height="48" class="b"/>
-<text x="160" y="136" class="soft">= 40 squares</text>
+<svg viewBox="0 0 300 130" role="img" aria-label="Buying A looks like a bar of 10 plus 2, which is 12. Buying B looks like 5 plus 4, which is 9.">
+<text x="24" y="24">buy A: 10 + 2</text>
+<rect x="24" y="32" width="120" height="20" class="a"/><rect x="144" y="32" width="24" height="20" class="b"/>
+<text x="178" y="47" class="soft">= 12</text>
+<text x="24" y="88">buy B: 5 + 4</text>
+<rect x="24" y="96" width="60" height="20" class="a"/><rect x="84" y="96" width="48" height="20" class="b"/>
+<text x="142" y="111" class="soft">= 9</text>
 </svg>
-<figcaption>blue = upgrade A, orange = upgrade B. your coins are the area not the length</figcaption>
+<figcaption>adding them up, A looks like the clear winner</figcaption>
 </figure>
 
-## why both upgrades are worth the same
-
-start at lvl 1 in both: $5 \times 2 = 10$.
-
-- level up A: $10 \times 2 = 20$
-- level up B: $5 \times 4 = 20$
-
-stretching the width from 5 to 10 doubles the rectangle. stretching the height from 2 to 4 also doubles it. same area.
+but the game doesn't add, it multiplies. and multiplying is an **area**. A is the width (blue), B is the height (orange), and your coins are the squares inside.
 
 <figure class="dg">
 <svg viewBox="0 0 410 150" role="img" aria-label="A 5 by 2 rectangle of 10 squares. Upgrading A makes it 10 by 2, upgrading B makes it 5 by 4. Both are 20 squares.">
 <defs><pattern id="g2" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M12 0V12H0" class="grid"/></pattern></defs>
 <text x="24" y="30">now: 5 × 2 = 10</text>
 <rect x="24" y="48" width="60" height="24" class="area"/><rect x="24" y="48" width="60" height="24" fill="url(#g2)"/>
-<text x="132" y="30">lvl A: 10 × 2 = 20</text>
+<rect x="24" y="44" width="60" height="4" class="a"/><rect x="20" y="48" width="4" height="24" class="b"/>
+<text x="132" y="30">buy A: 10 × 2 = 20</text>
 <rect x="132" y="48" width="60" height="24" class="area"/><rect x="192" y="48" width="60" height="24" class="new-a"/><rect x="132" y="48" width="120" height="24" fill="url(#g2)"/>
-<text x="288" y="30">lvl B: 5 × 4 = 20</text>
+<rect x="132" y="44" width="120" height="4" class="a"/><rect x="128" y="48" width="4" height="24" class="b"/>
+<text x="288" y="30">buy B: 5 × 4 = 20</text>
 <rect x="288" y="48" width="60" height="24" class="area"/><rect x="288" y="72" width="60" height="24" class="new-b"/><rect x="288" y="48" width="60" height="48" fill="url(#g2)"/>
+<rect x="288" y="44" width="60" height="4" class="a"/><rect x="284" y="48" width="4" height="48" class="b"/>
 <text x="24" y="132" class="soft">each upgrade adds the same 10 squares</text>
 </svg>
 <figcaption>the shaded bit is what each upgrade adds</figcaption>
 </figure>
+
+buying A stretches the width from 5 to 10, which doubles the rectangle. buying B stretches the height from 2 to 4, which also doubles it. both end up as 20 squares, so it's a tie.
+
+## ratios not differences
 
 so the rule is: **an upgrade is worth its ratio, not its difference.** what matters is how many times bigger the multiplier gets:
 
@@ -100,8 +106,13 @@ so if you've got nothing yet, buy A first. once you have lvl 1 in both it's a ti
 
 later on it gets sneakier. say you've got A at x100 and B at x2, so x200 total. next levels are:
 
-- A: ×100 → ×110 (+10)
-- B: ×2 → ×3 (+1)
+<div class="shop" role="img" aria-label="Shop at x200. The options are A, x100 to x110, and B, x2 to x3.">
+<div class="shop-head"><b>shop</b><span>coins x200</span></div>
+<div class="shop-cols">
+<div class="col ca"><b>upgrade A</b><div class="lv own"><i>lvl 12</i>x100 ✓</div><div class="lv pick"><i>lvl 13</i>x100 >> x110<em>+10</em></div></div>
+<div class="col cb"><b>upgrade B</b><div class="lv own"><i>lvl 1</i>x2 ✓</div><div class="lv pick"><i>lvl 2</i>x2 >> x3<em>+1</em></div></div>
+</div>
+</div>
 
 "+10" sounds 10 times better than "+1". but check the ratios:
 
@@ -141,7 +152,15 @@ $$
 \text{value per coin} = \frac{\log_2(\text{new} / \text{old})}{\text{cost}}
 $$
 
-e.g. A lvl 3 (x10 >> x20) costs 1,000 coins and B lvl 3 (x4 >> x8) costs 300 coins.
+e.g. you've got lvl 2 in both, and lvl 3 costs 1,000 coins for A but only 300 for B:
+
+<div class="shop" role="img" aria-label="Shop at x40. A lvl 3, x10 to x20, costs 1,000 coins. B lvl 3, x4 to x8, costs 300 coins.">
+<div class="shop-head"><b>shop</b><span>coins x40</span></div>
+<div class="shop-cols">
+<div class="col ca"><b>upgrade A</b><div class="lv own"><i>lvl 2</i>x10 ✓</div><div class="lv pick"><i>lvl 3</i>x10 >> x20<em>1,000</em></div></div>
+<div class="col cb"><b>upgrade B</b><div class="lv own"><i>lvl 2</i>x4 ✓</div><div class="lv pick"><i>lvl 3</i>x4 >> x8<em>300</em></div></div>
+</div>
+</div>
 
 - A: $1 \div 1000 = 0.001$ doublings per coin
 - B: $1 \div 300 \approx 0.0033$ doublings per coin
