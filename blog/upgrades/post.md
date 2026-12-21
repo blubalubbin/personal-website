@@ -102,6 +102,32 @@ now you can see the actual difference. A's **first** level is the special one. g
 
 so if you've got nothing yet, buy A first. once you have lvl 1 in both it's a tie.
 
+## what you've got divides what you get
+
+another way to think about it: whatever you've already got from an upgrade **divides** what the next level gives you.
+
+e.g. B lvl 2 says x2 >> x4. but you already have the x2, so you're only actually getting:
+
+$$
+\frac{\text{x4}}{\text{x2 you already have}} = \text{x2}
+$$
+
+the shop shows you the new total, not what you're actually gaining. so just divide by what you've got:
+
+$$
+\text{real gain} = \frac{\text{new}}{\text{what you've got}} = 1 + \frac{\text{increase}}{\text{what you've got}}
+$$
+
+| shop says | you've got | real gain |
+|---|---|---|
+| x1 >> x5 | x1 | x5 |
+| x5 >> x10 | x5 | x2 |
+| x10 >> x20 | x10 | x2 |
+| x2 >> x4 | x2 | x2 |
+| x100 >> x110 | x100 | x1.1 |
+
+that second form is the important bit. the same "+10" gets divided by more and more as you level up, so every + you see in the shop is worth less the more you've already got. that's what makes the next one a trap.
+
 ## the trap: big numbers, small gains
 
 later on it gets sneakier. say you've got A at x100 and B at x2, so x200 total. next levels are:
@@ -332,10 +358,96 @@ $$
 
 right at the start an added boost can actually beat a multiplied one. but late game an added x2 does pretty much nothing. if it shows up on the same "boost" line as your other multipliers it's probably added. some games also count "x2" as **+100%**, which only adds 1 not 2, so it's worth even less.
 
+## it's all geometric series
+
+turns out pretty much every shop runs on geometric series. that's just a sequence where you multiply by the same number $r$ every step, like 1, 2, 4, 8…
+
+**the levels.** x2 >> x4 >> x8 is geometric with $r = 2$. that's why counting doublings works: take logs of a geometric sequence and the steps are all evenly spaced. a "+10 every level" upgrade (x100, x110, x120…) is *arithmetic* instead, which is why its real gain keeps shrinking.
+
+**the costs.** prices are usually geometric too, e.g. each level costs x3 more. so everything you've spent so far is a geometric sum:
+
+$$
+\text{total} = \text{base} \cdot \frac{c^n - 1}{c - 1}
+$$
+
+with $c = 3$, everything you spent on the earlier levels together is less than **half** of the next level on its own.
+
+<figure class="dg">
+<svg viewBox="0 0 400 190" role="img" aria-label="Level costs 100, 300, 900, 2,700 and 8,100 as bars. All of levels 1 to 4 together come to 4,000, less than half of level 5 at 8,100.">
+<text x="24" y="20" class="soft">lvl 1</text><rect x="70" y="10" width="4" height="14" class="a"/><text x="80" y="21" class="soft">100</text>
+<text x="24" y="44" class="soft">lvl 2</text><rect x="70" y="34" width="11" height="14" class="a"/><text x="87" y="45" class="soft">300</text>
+<text x="24" y="68" class="soft">lvl 3</text><rect x="70" y="58" width="33" height="14" class="a"/><text x="109" y="69" class="soft">900</text>
+<text x="24" y="92" class="soft">lvl 4</text><rect x="70" y="82" width="100" height="14" class="a"/><text x="176" y="93" class="soft">2,700</text>
+<text x="24" y="116" class="soft">lvl 5</text><rect x="70" y="106" width="300" height="14" class="b"/><text x="70" y="136" class="tb">8,100</text>
+<text x="24" y="164" class="soft">1–4</text><rect x="70" y="154" width="148" height="14" class="new-a"/><text x="224" y="165" class="soft">all together: 4,000</text>
+</svg>
+<figcaption>the latest level is most of what you've ever spent on an upgrade</figcaption>
+</figure>
+
+**the payback.** if costs go x3 and the boost is x2, payback goes up by x1.5 every level. that's geometric with $r = 1.5$, and when $r > 1$ it just keeps growing forever. that's why you always end up stopping.
+
+**the gates.** this one's the nicest. say each new zone earns $g$ times faster than the last. a minute in the zone before is worth $\frac{1}{g}$ of a minute now, the one before that $\frac{1}{g^2}$, and so on. add all your past zones up:
+
+$$
+\frac{1}{g} + \frac{1}{g^2} + \frac{1}{g^3} + \dots = \frac{1}{g - 1}
+$$
+
+for $g = 10$ that's about **0.11**. so every zone you've ever played, all added together, is worth about 11% of the same time in the zone you're in now. that's the maths behind "rush the gate".
+
+## a more honest shop
+
+most of the confusion comes from the shop showing the **new total** (x5 >> x10) when what you care about is how much it changes **your coins right now**. so what if the shop just did the divide for you?
+
+an honest shop would show:
+
+$$
+\text{shown} = \frac{\text{your coins/s after}}{\text{your coins/s now}}
+$$
+
+and, since it knows the price and your rate $r$, how long until it pays for itself:
+
+$$
+\text{pays back in} = \frac{\text{cost}}{(\text{shown} - 1)\, r}
+$$
+
+here's the trap from earlier. you're at x200, earning 200 coins/s. the normal shop:
+
+<div class="shop" role="img" aria-label="Normal shop at x200. A lvl 13, x100 to x110, costs 500. B lvl 2, x2 to x3, costs 800.">
+<div class="shop-head"><b>shop</b><span>coins x200</span></div>
+<div class="shop-cols">
+<div class="col ca"><b>upgrade A</b><div class="lv pick"><i>lvl 13 · 500 coins</i>x100 >> x110</div></div>
+<div class="col cb"><b>upgrade B</b><div class="lv pick"><i>lvl 2 · 800 coins</i>x2 >> x3</div></div>
+</div>
+<div class="shop-foot">robux boost: x2 coins!</div>
+</div>
+
+A looks way better *and* it's cheaper. now the honest one:
+
+<div class="shop honest" role="img" aria-label="Honest shop at 200 coins per second. A makes your coins x1.10 and pays back in 25 seconds. B makes your coins x1.50 and pays back in 8 seconds, marked best buy. The robux boost really gives x1.01.">
+<div class="shop-head"><b>honest shop</b><span>200 coins/s</span></div>
+<div class="shop-cols">
+<div class="col ca"><b>upgrade A</b><div class="lv pick"><i>500 coins · pays back in 25s</i><strong>x1.10</strong> your coins</div></div>
+<div class="col cb"><b>upgrade B</b><div class="lv pick"><i>800 coins · pays back in 8s</i><strong>x1.50</strong> your coins<em>best</em></div></div>
+</div>
+<div class="shop-foot">robux boost: <strong>x1.01</strong> your coins (it's added, not multiplied)</div>
+</div>
+
+same upgrades, completely different decision. B costs more but pays itself back 3x faster. and the robux "x2" is exposed as basically nothing.
+
+the nice thing about showing it like this:
+
+- every number is a ratio, so you can compare any two upgrades directly
+- the numbers multiply: buy both and you get $1.1 \times 1.5 = 1.65$, so x1.65 your coins
+- it works for added boosts, multiplied boosts, gates, anything, because it's just "after ÷ now"
+- "pays back in" does the half rule and cost maths for you, so lowest payback = best buy
+
+the catch is it makes the shop way less exciting. "x100 >> x110" feels like a big upgrade, "x1.10" doesn't. and that's kind of the whole point of this post: the big numbers are there because they feel good, not because they tell you anything.
+
 ## tldr
 
 - **ratios not differences.** compare new ÷ old, not "+5 vs +2"
 - **count doublings.** every x2 is one step, doesn't matter where it's from
+- **divide by what you've got.** x2 >> x4 is really just x2, because you already had the x2
 - **first levels are special.** x1 >> x5 is a way bigger ratio than x5 >> x10
 - **small multipliers grow fastest.** "+1" on x2 beats "+10" on x100
 - **divide by cost.** best buy = most doublings per coin
@@ -344,3 +456,5 @@ right at the start an added boost can actually beat a multiplied one. but late g
 - **rush gates.** time before a big multiplier is worth way less than time after it
 - **rebirth on the tangent.** best boost per minute, not the biggest boost
 - **plus or times?** a multiplied robux x2 always doubles you. an added one fades
+- **it's all geometric.** the latest level and the latest zone are most of everything
+- **wish for an honest shop.** after ÷ now, plus payback time, is all you need
