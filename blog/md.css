@@ -1,0 +1,25 @@
+/* Markdown posts: tables, maths and diagrams */
+.post article p,.post article li{overflow-wrap:break-word}
+.post article .math{overflow-x:auto;overflow-y:hidden;padding:2px 0;margin:12px 0}
+.post article .katex{font-size:1.05em}
+.table-wrap{overflow-x:auto;margin:12px 0}
+.post article table{border-collapse:collapse;font-size:15px;width:100%}
+.post article th,.post article td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.post article th{font-weight:600;color:var(--soft);font-size:13px}
+.dg{margin:16px 0}
+.dg svg{display:block;width:100%;height:auto;font:13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.dg figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+.dg text{fill:var(--ink)}
+.dg .soft{fill:var(--soft)}
+.dg .ink{fill:var(--ink)}
+.dg .a{fill:var(--link)}
+.dg .b{fill:#ff9f0a}
+.dg .r{fill:#e5b300}
+.dg .area{fill:color-mix(in srgb,var(--ink) 7%,transparent)}
+.dg .new-a{fill:color-mix(in srgb,var(--link) 35%,transparent)}
+.dg .new-b{fill:color-mix(in srgb,#ff9f0a 40%,transparent)}
+.dg .new-r{fill:color-mix(in srgb,#e5b300 40%,transparent)}
+.dg .grid{fill:none;stroke:var(--line);stroke-width:1}
+.dg .axis{stroke:var(--soft);stroke-width:1.5}
+.dg .arrow-a{stroke:var(--link);stroke-width:3}
+.dg .arrow-b{stroke:#ff9f0a;stroke-width:3}
